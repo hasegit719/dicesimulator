@@ -1,370 +1,492 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>サイコロの確率シミュレーター</title>
-  <style>
-    :root {
-      --dice-size: 120px;
-      --dot-size: 22px;
-      --border-radius: 18px;
-      --primary-color: #4a90e2;
-      --bg-color: #f5f7fa;
-      --text-color: #2c3e50;
-    }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>確率シミュレーター | 中学2年数学</title>
+    <style>
+        :root {
+            --primary-color: #4A90E2;
+            --hover-color: #357ABD;
+            --bg-color: #F5F7FA;
+            --text-color: #333333;
+            --dice-size: 80px; 
+            --coin-size: 90px;
+        }
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        header {
+            background-color: var(--primary-color);
+            color: white;
+            width: 100%;
+            padding: 1.2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 { margin: 0; font-size: 1.5rem; letter-spacing: 2px; }
+        .container {
+            max-width: 600px;
+            width: 90%;
+            margin: 2rem auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+            padding: 2rem;
+            text-align: center;
+        }
+        .menu-title { font-size: 1.2rem; margin-bottom: 2rem; font-weight: bold; color: #555; }
+        .btn {
+            display: block; width: 100%; padding: 1.2rem; margin-bottom: 1rem;
+            font-size: 1.1rem; font-weight: bold; color: white;
+            background-color: var(--primary-color); border: none; border-radius: 12px;
+            cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 6px rgba(74, 144, 226, 0.2);
+        }
+        .btn:hover {
+            background-color: var(--hover-color); transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(74, 144, 226, 0.3);
+        }
+        .btn:active { transform: translateY(0); }
+        .btn:disabled {
+            background-color: #bdc3c7; cursor: not-allowed;
+            transform: translateY(0); box-shadow: none;
+        }
+        #app-area { display: none; }
+        #mode-title {
+            margin-top: 0; color: var(--primary-color);
+            border-bottom: 2px solid var(--bg-color); padding-bottom: 1rem; margin-bottom: 1.5rem;
+        }
+        .back-btn { background-color: #95A5A6; margin-top: 2rem; }
+        .back-btn:hover { background-color: #7F8C8D; }
+        
+        /* -----------------------
+           サイコロ 3Dスタイル 
+        ----------------------- */
+        .dice-scene { width: var(--dice-size); height: var(--dice-size); perspective: 800px; cursor: pointer; }
+        .single-dice-wrapper { margin: 2rem auto 3rem; display: flex; justify-content: center; }
+        .two-dice-wrapper { display: flex; justify-content: center; gap: 40px; margin: 2rem auto 3rem; cursor: pointer; }
+        .dice {
+            width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.17, 0.84, 0.44, 1.03); transform: rotateX(-15deg) rotateY(15deg);
+        }
+        .dice-face {
+            position: absolute; width: var(--dice-size); height: var(--dice-size); background: white;
+            border: 2px solid #e0e0e0; border-radius: 20%; box-shadow: inset 0 0 15px rgba(0,0,0,0.1);
+            display: grid; grid-template-areas: "a b c" "d e f" "g h i"; padding: 12px; box-sizing: border-box;
+        }
+        .dice-face.red-dice { background-color: #E74C3C; border-color: #C0392B; }
+        .dice-face.blue-dice { background-color: #3498DB; border-color: #2980B9; }
 
-    body {
-      font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
-      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-      color: var(--text-color);
-      margin: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 30px 15px;
-    }
+        .front  { transform: rotateY(0deg) translateZ(calc(var(--dice-size) / 2)); }
+        .back   { transform: rotateY(180deg) translateZ(calc(var(--dice-size) / 2)); }
+        .right  { transform: rotateY(90deg) translateZ(calc(var(--dice-size) / 2)); }
+        .left   { transform: rotateY(-90deg) translateZ(calc(var(--dice-size) / 2)); }
+        .top    { transform: rotateX(90deg) translateZ(calc(var(--dice-size) / 2)); }
+        .bottom { transform: rotateX(-90deg) translateZ(calc(var(--dice-size) / 2)); }
 
-    h1 {
-      font-size: 1.8rem;
-      margin-bottom: 30px;
-      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
-    }
+        .dot { width: 16px; height: 16px; background-color: #333; border-radius: 50%; align-self: center; justify-self: center; box-shadow: inset 0 3px 5px rgba(0,0,0,0.3); }
+        .dot.red-dot { background-color: #E74C3C; }
+        .red-dice .dot, .blue-dice .dot { background-color: white; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); }
 
-    .app-container {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 50px;
-      justify-content: center;
-      background: rgba(255, 255, 255, 0.8);
-      padding: 40px;
-      border-radius: 20px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-      backdrop-filter: blur(10px);
-      max-width: 900px;
-      width: 100%;
-    }
+        .face-1 .dot:nth-child(1) { grid-area: e; }
+        .face-2 .dot:nth-child(1) { grid-area: a; } .face-2 .dot:nth-child(2) { grid-area: i; }
+        .face-3 .dot:nth-child(1) { grid-area: a; } .face-3 .dot:nth-child(2) { grid-area: e; } .face-3 .dot:nth-child(3) { grid-area: i; }
+        .face-4 .dot:nth-child(1) { grid-area: a; } .face-4 .dot:nth-child(2) { grid-area: c; } .face-4 .dot:nth-child(3) { grid-area: g; } .face-4 .dot:nth-child(4) { grid-area: i; }
+        .face-5 .dot:nth-child(1) { grid-area: a; } .face-5 .dot:nth-child(2) { grid-area: c; } .face-5 .dot:nth-child(3) { grid-area: e; } .face-5 .dot:nth-child(4) { grid-area: g; } .face-5 .dot:nth-child(5) { grid-area: i; }
+        .face-6 .dot:nth-child(1) { grid-area: a; } .face-6 .dot:nth-child(2) { grid-area: d; } .face-6 .dot:nth-child(3) { grid-area: g; } .face-6 .dot:nth-child(4) { grid-area: c; } .face-6 .dot:nth-child(5) { grid-area: f; } .face-6 .dot:nth-child(6) { grid-area: i; }
 
-    /* 左側：サイコロエリア */
-    .dice-panel {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-width: 250px;
-    }
+        /* -----------------------
+           コイン 3Dスタイル 
+        ----------------------- */
+        .two-coins-wrapper { display: flex; justify-content: center; gap: 50px; margin: 2rem auto 3rem; cursor: pointer; }
+        .coin-scene { width: var(--coin-size); height: var(--coin-size); perspective: 1000px; }
+        .coin {
+            width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+            /* コイントス用のスピンアニメーション。縦方向に回す */
+            transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.3, 1.05); 
+            transform: rotateX(60deg) rotateY(10deg);
+        }
+        
+        .coin-part {
+            position: absolute; width: 100%; height: 100%; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.5rem; font-weight: bold; box-sizing: border-box;
+        }
 
-    .scene {
-      width: var(--dice-size);
-      height: var(--dice-size);
-      perspective: 800px;
-      cursor: pointer;
-      margin-bottom: 20px;
-    }
+        /* 表面と裏面 */
+        .coin-front { transform: translateZ(4px); }
+        .coin-back { transform: rotateX(180deg) translateZ(4px); }
+        
+        /* 厚みを出すための中間レイヤー（側面） */
+        .coin-edge-1 { transform: translateZ(3px); }
+        .coin-edge-2 { transform: translateZ(2px); }
+        .coin-edge-3 { transform: translateZ(1px); }
+        .coin-edge-4 { transform: translateZ(0px); }
+        .coin-edge-5 { transform: translateZ(-1px); }
+        .coin-edge-6 { transform: translateZ(-2px); }
+        .coin-edge-7 { transform: translateZ(-3px); }
 
-    .dice-wrapper {
-      width: 100%;
-      height: 100%;
-      position: relative;
-    }
+        /* 金貨デザイン */
+        .coin.gold .coin-front, .coin.gold .coin-back {
+            background: radial-gradient(circle at 30% 30%, #FFDF00, #DAA520);
+            border: 3px solid #B8860B; color: #8B6508; text-shadow: 1px 1px 0 rgba(255,255,255,0.5);
+            box-shadow: inset 0 0 10px rgba(184, 134, 11, 0.5);
+        }
+        .coin.gold .coin-part:not(.coin-front):not(.coin-back) { background-color: #B8860B; } /* 側面の色 */
 
-    /* 転がる時のバウンドアニメーション */
-    @keyframes bounce {
-      0% { transform: translateY(0); }
-      20% { transform: translateY(-80px) rotateZ(15deg); }
-      40% { transform: translateY(-20px) rotateZ(-10deg); }
-      60% { transform: translateY(-50px) rotateZ(5deg); }
-      80% { transform: translateY(-10px) rotateZ(-2deg); }
-      100% { transform: translateY(0) rotateZ(0); }
-    }
+        /* 銀貨デザイン */
+        .coin.silver .coin-front, .coin.silver .coin-back {
+            background: radial-gradient(circle at 30% 30%, #F5F5F5, #A9A9A9);
+            border: 3px solid #808080; color: #4F4F4F; text-shadow: 1px 1px 0 rgba(255,255,255,0.8);
+            box-shadow: inset 0 0 10px rgba(128, 128, 128, 0.3);
+        }
+        .coin.silver .coin-part:not(.coin-front):not(.coin-back) { background-color: #808080; } /* 側面の色 */
 
-    .rolling-bounce {
-      animation: bounce 1.8s cubic-bezier(0.28, 0.84, 0.42, 1);
-    }
 
-    .dice {
-      width: 100%;
-      height: 100%;
-      position: absolute;
-      transform-style: preserve-3d;
-      transition: transform 1.8s cubic-bezier(0.28, 0.84, 0.42, 1);
-      /* 初期表示を少し傾ける */
-      transform: rotateX(-15deg) rotateY(15deg);
-    }
-
-    .face {
-      position: absolute;
-      width: var(--dice-size);
-      height: var(--dice-size);
-      background: radial-gradient(circle at 30% 30%, #ffffff, #e6e6e6);
-      border: 1px solid #dcdcdc;
-      border-radius: var(--border-radius);
-      box-shadow: inset 0 0 15px rgba(0,0,0,0.05), 0 0 5px rgba(0,0,0,0.1);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      grid-template-rows: repeat(3, 1fr);
-      align-items: center;
-      justify-items: center;
-      padding: 15px;
-      box-sizing: border-box;
-      /* 頂点の丸みを美しく見せるための裏面非表示 */
-      backface-visibility: hidden;
-    }
-
-    /* 立方体の各面の配置 */
-    .face--1 { transform: rotateY(0deg) translateZ(calc(var(--dice-size) / 2)); }
-    .face--2 { transform: rotateX(90deg) translateZ(calc(var(--dice-size) / 2)); }
-    .face--3 { transform: rotateY(90deg) translateZ(calc(var(--dice-size) / 2)); }
-    .face--4 { transform: rotateY(-90deg) translateZ(calc(var(--dice-size) / 2)); }
-    .face--5 { transform: rotateX(-90deg) translateZ(calc(var(--dice-size) / 2)); }
-    .face--6 { transform: rotateY(180deg) translateZ(calc(var(--dice-size) / 2)); }
-
-    /* サイコロの目（ドット） */
-    .dot {
-      display: block;
-      width: var(--dot-size);
-      height: var(--dot-size);
-      border-radius: 50%;
-      background: linear-gradient(135deg, #444, #111);
-      box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
-    }
-    .face--1 .dot { 
-      background: linear-gradient(135deg, #ff4757, #c0392b); 
-      width: calc(var(--dot-size) * 1.3);
-      height: calc(var(--dot-size) * 1.3);
-    }
-
-    /* 目の配置 */
-    .face--1 .dot { grid-column: 2; grid-row: 2; }
-    .face--2 .dot:nth-child(1) { grid-column: 3; grid-row: 1; }
-    .face--2 .dot:nth-child(2) { grid-column: 1; grid-row: 3; }
-    .face--3 .dot:nth-child(1) { grid-column: 3; grid-row: 1; }
-    .face--3 .dot:nth-child(2) { grid-column: 2; grid-row: 2; }
-    .face--3 .dot:nth-child(3) { grid-column: 1; grid-row: 3; }
-    .face--4 .dot:nth-child(1) { grid-column: 1; grid-row: 1; }
-    .face--4 .dot:nth-child(2) { grid-column: 3; grid-row: 1; }
-    .face--4 .dot:nth-child(3) { grid-column: 1; grid-row: 3; }
-    .face--4 .dot:nth-child(4) { grid-column: 3; grid-row: 3; }
-    .face--5 .dot:nth-child(1) { grid-column: 1; grid-row: 1; }
-    .face--5 .dot:nth-child(2) { grid-column: 3; grid-row: 1; }
-    .face--5 .dot:nth-child(3) { grid-column: 2; grid-row: 2; }
-    .face--5 .dot:nth-child(4) { grid-column: 1; grid-row: 3; }
-    .face--5 .dot:nth-child(5) { grid-column: 3; grid-row: 3; }
-    .face--6 .dot:nth-child(1) { grid-column: 1; grid-row: 1; }
-    .face--6 .dot:nth-child(2) { grid-column: 3; grid-row: 1; }
-    .face--6 .dot:nth-child(3) { grid-column: 1; grid-row: 2; }
-    .face--6 .dot:nth-child(4) { grid-column: 3; grid-row: 2; }
-    .face--6 .dot:nth-child(5) { grid-column: 1; grid-row: 3; }
-    .face--6 .dot:nth-child(6) { grid-column: 3; grid-row: 3; }
-
-    /* サイコロの影 */
-    .shadow {
-      width: 100px;
-      height: 15px;
-      background: rgba(0,0,0,0.15);
-      border-radius: 50%;
-      margin-top: 10px;
-      filter: blur(4px);
-      transition: all 1.8s cubic-bezier(0.28, 0.84, 0.42, 1);
-    }
-    .shadow.rolling {
-      transform: scale(0.6);
-      opacity: 0.05;
-    }
-
-    button {
-      margin-top: 30px;
-      padding: 12px 30px;
-      font-size: 1.1rem;
-      font-weight: bold;
-      color: white;
-      background: var(--primary-color);
-      border: none;
-      border-radius: 30px;
-      cursor: pointer;
-      box-shadow: 0 5px 15px rgba(74, 144, 226, 0.3);
-      transition: transform 0.1s, box-shadow 0.2s, background 0.2s;
-    }
-    button:hover {
-      background: #357abd;
-      box-shadow: 0 7px 20px rgba(74, 144, 226, 0.4);
-    }
-    button:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 10px rgba(74, 144, 226, 0.3);
-    }
-    button:disabled {
-      background: #bdc3c7;
-      cursor: not-allowed;
-      box-shadow: none;
-    }
-
-    /* 右側：統計データエリア */
-    .stats-panel {
-      flex: 1;
-      min-width: 300px;
-    }
-    table {
-      width: 100%;
-      border-collapse: separate;
-      border-spacing: 0;
-      background: white;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: 0 5px 15px rgba(0,0,0,0.03);
-    }
-    th, td {
-      padding: 12px 15px;
-      text-align: center;
-      border-bottom: 1px solid #edf2f7;
-    }
-    th {
-      background-color: #f8fafc;
-      font-weight: 600;
-      color: #64748b;
-    }
-    tr:last-child td { border-bottom: none; }
-    .total-row {
-      background-color: #f1f5f9;
-      font-weight: bold;
-    }
-    .highlight-row {
-      background-color: #ebf8ff;
-      transition: background-color 0.3s;
-    }
-  </style>
+        /* -----------------------
+           集計表スタイル 
+        ----------------------- */
+        .stats-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; font-size: 0.95rem; }
+        .stats-table th, .stats-table td { border: 1px solid #ddd; padding: 0.6rem; text-align: center; }
+        .stats-table th { background-color: var(--bg-color); color: #555; }
+        .stats-table tr:last-child { font-weight: bold; background-color: #fff9e6; }
+        .highlight { animation: highlight-bg 1s ease; }
+        @keyframes highlight-bg { 0% { background-color: rgba(74, 144, 226, 0.4); } 100% { background-color: transparent; } }
+        .mode-section { display: none; } .mode-section.active { display: block; }
+    </style>
 </head>
 <body>
 
-  <h1>サイコロの確率シミュレーター</h1>
+    <header>
+        <h1>確率シミュレーター</h1>
+    </header>
 
-  <div class="app-container">
-    <div class="dice-panel">
-      <div class="scene" id="scene">
-        <div class="dice-wrapper" id="diceWrapper">
-          <div class="dice" id="dice">
-            <div class="face face--1"><div class="dot"></div></div>
-            <div class="face face--2"><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face--3"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face--4"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face--5"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-            <div class="face face--6"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-          </div>
+    <div class="container" id="home-screen">
+        <div class="menu-title">学習するモードを選択してください</div>
+        <button class="btn" onclick="selectMode('dice1')">🎲 サイコロ1個をふる</button>
+        <button class="btn" onclick="selectMode('dice2')">🎲🎲 サイコロ2個をふる</button>
+        <button class="btn" onclick="selectMode('coin2')">🪙🪙 コインを2枚投げる</button>
+    </div>
+
+    <div class="container" id="app-area">
+        <h2 id="mode-title"></h2>
+        
+        <div id="simulation-content">
+            <!-- ==============================
+                 モード1：サイコロ1個
+            =============================== -->
+            <div id="dice1-section" class="mode-section">
+                <div class="single-dice-wrapper">
+                    <div class="dice-scene" onclick="rollSingleDice()" title="タップして振る">
+                        <div class="dice" id="single-dice">
+                            <div class="dice-face front face-1"><div class="dot red-dot"></div></div>
+                            <div class="dice-face back face-6"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face right face-2"><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face left face-5"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face top face-3"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face bottom face-4"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" id="roll-btn-1" onclick="rollSingleDice()">🎲 投げる</button>
+                <table class="stats-table">
+                    <thead><tr><th>出た目</th><th>回数 (度数)</th><th>相対度数</th></tr></thead>
+                    <tbody id="dice1-tbody">
+                        <tr id="row-d1-1"><td>1</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d1-2"><td>2</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d1-3"><td>3</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d1-4"><td>4</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d1-5"><td>5</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d1-6"><td>6</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr><td>合計</td><td id="d1-total-count">0</td><td id="d1-total-rel">0.000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- ==============================
+                 モード2：サイコロ2個
+            =============================== -->
+            <div id="dice2-section" class="mode-section">
+                <div class="two-dice-wrapper" onclick="rollDoubleDice()" title="タップして振る">
+                    <div class="dice-scene">
+                        <div class="dice" id="red-dice">
+                            <div class="dice-face front face-1 red-dice"><div class="dot"></div></div>
+                            <div class="dice-face back face-6 red-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face right face-2 red-dice"><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face left face-5 red-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face top face-3 red-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face bottom face-4 red-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                        </div>
+                    </div>
+                    <div class="dice-scene">
+                        <div class="dice" id="blue-dice">
+                            <div class="dice-face front face-1 blue-dice"><div class="dot"></div></div>
+                            <div class="dice-face back face-6 blue-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face right face-2 blue-dice"><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face left face-5 blue-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face top face-3 blue-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                            <div class="dice-face bottom face-4 blue-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                        </div>
+                    </div>
+                </div>
+                <button class="btn" id="roll-btn-2" onclick="rollDoubleDice()">🎲🎲 投げる</button>
+                <table class="stats-table">
+                    <thead><tr><th>出た目の和</th><th>回数 (度数)</th><th>相対度数</th></tr></thead>
+                    <tbody id="dice2-tbody">
+                        <tr id="row-d2-2"><td>2</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d2-3"><td>3</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d2-4"><td>4</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d2-5"><td>5</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d2-6"><td>6</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d2-7"><td>7</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d2-8"><td>8</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d2-9"><td>9</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d2-10"><td>10</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d2-11"><td>11</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-d2-12"><td>12</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr><td>合計</td><td id="d2-total-count">0</td><td id="d2-total-rel">0.000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- ==============================
+                 モード3：コイン2枚
+            =============================== -->
+            <div id="coin2-section" class="mode-section">
+                <!-- タップ領域 -->
+                <div class="two-coins-wrapper" onclick="rollCoins()" title="タップして投げる">
+                    
+                    <!-- 1枚目: 金貨 -->
+                    <div class="coin-scene">
+                        <div class="coin gold" id="coin-gold">
+                            <div class="coin-part coin-front">表</div>
+                            <div class="coin-part coin-edge-1"></div>
+                            <div class="coin-part coin-edge-2"></div>
+                            <div class="coin-part coin-edge-3"></div>
+                            <div class="coin-part coin-edge-4"></div>
+                            <div class="coin-part coin-edge-5"></div>
+                            <div class="coin-part coin-edge-6"></div>
+                            <div class="coin-part coin-edge-7"></div>
+                            <div class="coin-part coin-back">裏</div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2枚目: 銀貨 -->
+                    <div class="coin-scene">
+                        <div class="coin silver" id="coin-silver">
+                            <div class="coin-part coin-front">表</div>
+                            <div class="coin-part coin-edge-1"></div>
+                            <div class="coin-part coin-edge-2"></div>
+                            <div class="coin-part coin-edge-3"></div>
+                            <div class="coin-part coin-edge-4"></div>
+                            <div class="coin-part coin-edge-5"></div>
+                            <div class="coin-part coin-edge-6"></div>
+                            <div class="coin-part coin-edge-7"></div>
+                            <div class="coin-part coin-back">裏</div>
+                        </div>
+                    </div>
+                    
+                </div>
+
+                <button class="btn" id="roll-btn-3" onclick="rollCoins()">🪙🪙 投げる</button>
+
+                <table class="stats-table">
+                    <thead><tr><th>結果</th><th>回数 (度数)</th><th>相対度数</th></tr></thead>
+                    <tbody id="coin2-tbody">
+                        <tr id="row-c2-2"><td>どちらも表</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-c2-1"><td>1枚が表、1枚が裏</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr id="row-c2-0"><td>2枚とも裏</td><td class="count">0</td><td class="rel-freq">0.000</td></tr>
+                        <tr><td>合計</td><td id="c2-total-count">0</td><td id="c2-total-rel">0.000</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
         </div>
-      </div>
-      <div class="shadow" id="shadow"></div>
-      <button id="rollBtn">サイコロを投げる</button>
+
+        <button class="btn back-btn" onclick="goHome()">◀ ホームに戻る</button>
     </div>
 
-    <div class="stats-panel">
-      <table>
-        <thead>
-          <tr>
-            <th>出た目</th>
-            <th>回数</th>
-            <th>相対度数</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr id="row-1"><td>1</td><td id="count-1">0</td><td id="rel-1">0.000</td></tr>
-          <tr id="row-2"><td>2</td><td id="count-2">0</td><td id="rel-2">0.000</td></tr>
-          <tr id="row-3"><td>3</td><td id="count-3">0</td><td id="rel-3">0.000</td></tr>
-          <tr id="row-4"><td>4</td><td id="count-4">0</td><td id="rel-4">0.000</td></tr>
-          <tr id="row-5"><td>5</td><td id="count-5">0</td><td id="rel-5">0.000</td></tr>
-          <tr id="row-6"><td>6</td><td id="count-6">0</td><td id="rel-6">0.000</td></tr>
-          <tr class="total-row">
-            <td>計</td>
-            <td id="total-count">0</td>
-            <td id="total-rel">0.000</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+    <script>
+        /* -----------------------------------------
+           画面遷移ロジック
+        ----------------------------------------- */
+        function selectMode(mode) {
+            document.getElementById('home-screen').style.display = 'none';
+            document.getElementById('app-area').style.display = 'block';
+            document.querySelectorAll('.mode-section').forEach(el => el.classList.remove('active'));
+            
+            const titleEl = document.getElementById('mode-title');
+            if (mode === 'dice1') {
+                titleEl.textContent = 'サイコロ1個をふる';
+                document.getElementById('dice1-section').classList.add('active');
+            } else if (mode === 'dice2') {
+                titleEl.textContent = 'サイコロ2個をふる';
+                document.getElementById('dice2-section').classList.add('active');
+            } else if (mode === 'coin2') {
+                titleEl.textContent = 'コインを2枚投げる';
+                document.getElementById('coin2-section').classList.add('active');
+            }
+        }
+        function goHome() {
+            document.getElementById('app-area').style.display = 'none';
+            document.getElementById('home-screen').style.display = 'block';
+        }
 
-  <script>
-    // 状態管理
-    let isRolling = false;
-    let totalRolls = 0;
-    let counts = [0, 0, 0, 0, 0, 0];
-    let currentX = -15; // 初期表示の傾き
-    let currentY = 15;
+        /* -----------------------------------------
+           共通ヘルパー関数
+        ----------------------------------------- */
+        function getTargetRotation(result) {
+            switch(result) {
+                case 1: return { x: 0, y: 0 };
+                case 6: return { x: 180, y: 0 };
+                case 2: return { x: 0, y: -90 };
+                case 5: return { x: 0, y: 90 };
+                case 3: return { x: -90, y: 0 };
+                case 4: return { x: 90, y: 0 };
+                default: return { x: 0, y: 0 };
+            }
+        }
 
-    // DOM要素の取得
-    const dice = document.getElementById('dice');
-    const diceWrapper = document.getElementById('diceWrapper');
-    const shadow = document.getElementById('shadow');
-    const rollBtn = document.getElementById('rollBtn');
-    const scene = document.getElementById('scene');
+        function updateTable(prefix, min, max, countsArray, total, highlightIndex) {
+            const row = document.getElementById(`row-${prefix}-${highlightIndex}`);
+            row.classList.remove('highlight');
+            void row.offsetWidth; 
+            row.classList.add('highlight');
 
-    function rollDice() {
-      if (isRolling) return;
-      isRolling = true;
-      rollBtn.disabled = true;
+            // 降順(コイン用)と昇順(サイコロ用)どちらも対応できるようループ
+            const direction = min <= max ? 1 : -1;
+            for (let i = min; i !== max + direction; i += direction) {
+                const countTd = document.querySelector(`#row-${prefix}-${i} .count`);
+                const relTd = document.querySelector(`#row-${prefix}-${i} .rel-freq`);
+                const relFreq = countsArray[i] / total;
+                countTd.textContent = countsArray[i];
+                relTd.textContent = relFreq.toFixed(3); 
+            }
+            document.getElementById(`${prefix}-total-count`).textContent = total;
+            document.getElementById(`${prefix}-total-rel`).textContent = total > 0 ? "1.000" : "0.000";
+        }
 
-      // 1〜6のランダムな目を決定
-      const result = Math.floor(Math.random() * 6) + 1;
+        /* -----------------------------------------
+           モード1：サイコロ1個
+        ----------------------------------------- */
+        let d1_totalRolls = 0; let d1_counts = [0, 0, 0, 0, 0, 0, 0];
+        let isRolling1 = false; let d1_rotX = -15, d1_rotY = 15;
 
-      // 出目に応じた最終的な基本の回転角度を定義
-      let targetX = 0, targetY = 0;
-      switch(result) {
-        case 1: targetX = 0;   targetY = 0;   break;
-        case 2: targetX = -90; targetY = 0;   break;
-        case 3: targetX = 0;   targetY = -90; break;
-        case 4: targetX = 0;   targetY = 90;  break;
-        case 5: targetX = 90;  targetY = 0;   break;
-        case 6: targetX = 180; targetY = 0;   break;
-      }
+        function rollSingleDice() {
+            if (isRolling1) return;
+            isRolling1 = true;
+            const btn = document.getElementById('roll-btn-1');
+            btn.disabled = true; btn.textContent = '🎲 転がっています...';
 
-      // リアルな回転を演出するため、ランダムに4〜7回転（1440度〜2520度）を追加
-      const spinX = (Math.floor(Math.random() * 4) + 4) * 360;
-      const spinY = (Math.floor(Math.random() * 4) + 4) * 360;
+            const result = Math.floor(Math.random() * 6) + 1;
+            const target = getTargetRotation(result);
 
-      // 現在の回転角度をリセットしつつ、新しい回転を加算
-      currentX = currentX - (currentX % 360) + spinX + targetX;
-      currentY = currentY - (currentY % 360) + spinY + targetY;
+            d1_rotX = Math.floor(d1_rotX / 360) * 360 + ((Math.floor(Math.random() * 3) + 3) * 360) + target.x;
+            d1_rotY = Math.floor(d1_rotY / 360) * 360 + ((Math.floor(Math.random() * 3) + 3) * 360) + target.y;
+            document.getElementById('single-dice').style.transform = `rotateX(${d1_rotX}deg) rotateY(${d1_rotY}deg)`;
 
-      // アニメーションの適用
-      dice.style.transform = `rotateX(${currentX}deg) rotateY(${currentY}deg)`;
-      diceWrapper.classList.add('rolling-bounce');
-      shadow.classList.add('rolling');
+            setTimeout(() => {
+                d1_totalRolls++; d1_counts[result]++;
+                updateTable('d1', 1, 6, d1_counts, d1_totalRolls, result);
+                isRolling1 = false; btn.disabled = false; btn.textContent = '🎲 投げる';
+            }, 1500);
+        }
 
-      // 行のハイライトを一旦リセット
-      for (let i = 1; i <= 6; i++) {
-        document.getElementById(`row-${i}`).classList.remove('highlight-row');
-      }
+        /* -----------------------------------------
+           モード2：サイコロ2個
+        ----------------------------------------- */
+        let d2_totalRolls = 0; let d2_counts = new Array(13).fill(0);
+        let isRolling2 = false;
+        let red_rotX = -15, red_rotY = 15; let blue_rotX = -15, blue_rotY = 15;
 
-      // アニメーション完了（1.8秒後）の処理
-      setTimeout(() => {
-        diceWrapper.classList.remove('rolling-bounce');
-        shadow.classList.remove('rolling');
-        updateStats(result);
-        isRolling = false;
-        rollBtn.disabled = false;
-      }, 1800);
-    }
+        function rollDoubleDice() {
+            if (isRolling2) return;
+            isRolling2 = true;
+            const btn = document.getElementById('roll-btn-2');
+            btn.disabled = true; btn.textContent = '🎲🎲 転がっています...';
 
-    function updateStats(result) {
-      totalRolls++;
-      counts[result - 1]++;
+            const resRed = Math.floor(Math.random() * 6) + 1;
+            const resBlue = Math.floor(Math.random() * 6) + 1;
+            const sum = resRed + resBlue;
 
-      // 出た目の行をハイライト
-      document.getElementById(`row-${result}`).classList.add('highlight-row');
+            const targetRed = getTargetRotation(resRed);
+            red_rotX = Math.floor(red_rotX / 360) * 360 + ((Math.floor(Math.random() * 2) + 3) * 360) + targetRed.x;
+            red_rotY = Math.floor(red_rotY / 360) * 360 + ((Math.floor(Math.random() * 2) + 3) * 360) + targetRed.y;
+            document.getElementById('red-dice').style.transform = `rotateX(${red_rotX}deg) rotateY(${red_rotY}deg)`;
 
-      // 表の更新
-      for (let i = 1; i <= 6; i++) {
-        document.getElementById(`count-${i}`).innerText = counts[i - 1];
-        // 相対度数の計算 (小数第3位まで表示)
-        const relFreq = (counts[i - 1] / totalRolls).toFixed(3);
-        document.getElementById(`rel-${i}`).innerText = relFreq;
-      }
-      document.getElementById('total-count').innerText = totalRolls;
-      document.getElementById('total-rel').innerText = "1.000";
-    }
+            const targetBlue = getTargetRotation(resBlue);
+            blue_rotX = Math.floor(blue_rotX / 360) * 360 + ((Math.floor(Math.random() * 3) + 2) * 360) + targetBlue.x;
+            blue_rotY = Math.floor(blue_rotY / 360) * 360 + ((Math.floor(Math.random() * 3) + 2) * 360) + targetBlue.y;
+            document.getElementById('blue-dice').style.transform = `rotateX(${blue_rotX}deg) rotateY(${blue_rotY}deg)`;
 
-    // イベントリスナーの登録（ボタンとサイコロ本体のタップ両方に対応）
-    rollBtn.addEventListener('click', rollDice);
-    scene.addEventListener('click', rollDice);
-  </script>
+            setTimeout(() => {
+                d2_totalRolls++; d2_counts[sum]++;
+                updateTable('d2', 2, 12, d2_counts, d2_totalRolls, sum);
+                isRolling2 = false; btn.disabled = false; btn.textContent = '🎲🎲 投げる';
+            }, 1500);
+        }
+
+        /* -----------------------------------------
+           モード3：コイン2枚
+        ----------------------------------------- */
+        let c2_totalRolls = 0; 
+        // インデックス: 2(表2枚), 1(表1枚裏1枚), 0(裏2枚)
+        let c2_counts = [0, 0, 0]; 
+        let isRolling3 = false;
+        
+        // 初期状態は斜めに傾けておく
+        let gold_rotX = 60, gold_rotY = 10;
+        let silver_rotX = 60, silver_rotY = 10;
+
+        function rollCoins() {
+            if (isRolling3) return;
+            isRolling3 = true;
+            const btn = document.getElementById('roll-btn-3');
+            btn.disabled = true; btn.textContent = '🪙🪙 飛んでいます...';
+
+            // コインの裏表を決定 (1=表, 0=裏)
+            const resGold = Math.floor(Math.random() * 2);
+            const resSilver = Math.floor(Math.random() * 2);
+            const sum = resGold + resSilver;
+
+            // 回転数の計算 (コイントスはX軸中心に激しく回転する)
+            // 目標角度：表なら 0deg (360の倍数), 裏なら 180deg
+            const targetX_Gold = resGold === 1 ? 0 : 180;
+            const targetX_Silver = resSilver === 1 ? 0 : 180;
+
+            // 現在の回転数に加算 (5〜7回転させる)
+            gold_rotX = Math.floor(gold_rotX / 360) * 360 + ((Math.floor(Math.random() * 3) + 5) * 360) + targetX_Gold;
+            // Y軸とZ軸を少し揺らしてリアルな軌道を演出
+            gold_rotY = (Math.random() * 20 - 10); 
+            const gold_rotZ = (Math.random() * 20 - 10);
+            
+            silver_rotX = Math.floor(silver_rotX / 360) * 360 + ((Math.floor(Math.random() * 3) + 6) * 360) + targetX_Silver;
+            silver_rotY = (Math.random() * 20 - 10);
+            const silver_rotZ = (Math.random() * 20 - 10);
+
+            // CSSへ反映
+            document.getElementById('coin-gold').style.transform = `rotateX(${gold_rotX}deg) rotateY(${gold_rotY}deg) rotateZ(${gold_rotZ}deg)`;
+            document.getElementById('coin-silver').style.transform = `rotateX(${silver_rotX}deg) rotateY(${silver_rotY}deg) rotateZ(${silver_rotZ}deg)`;
+
+            setTimeout(() => {
+                c2_totalRolls++;
+                c2_counts[sum]++;
+                // テーブルを 2, 1, 0 の順で更新
+                updateTable('c2', 2, 0, c2_counts, c2_totalRolls, sum);
+                
+                isRolling3 = false;
+                btn.disabled = false; btn.textContent = '🪙🪙 投げる';
+            }, 1500);
+        }
+    </script>
 </body>
 </html>
