@@ -12,7 +12,7 @@
             --bg-color: #F8F9FA;
             --text-color: #333333;
             --dice-size: 70px;
-            --coin-size: 108px; /* 顔・王冠・薔薇の細部が見やすいサイズ */
+            --coin-size: 108px;
         }
         body {
             font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
@@ -83,7 +83,7 @@
         .right-panel {
             flex: 1; min-width: 270px;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: var(--bg-color); border-radius: 12px; padding: 1.6rem 1rem 1.2rem;
+            background: var(--bg-color); border-radius: 12px; padding: 1.6rem 1rem 1.4rem;
             box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
         }
 
@@ -263,29 +263,6 @@
             filter: drop-shadow(-0.6px -0.6px 0.6px rgba(255,255,255,0.5)) drop-shadow(0.9px 1px 1.2px rgba(0,0,0,0.38));
         }
 
-        /* コンパクトな実画像読込コントロール（スクロール増加を抑える1行配置） */
-        .coin-img-loader {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 6px;
-            margin-top: 0.65rem;
-            font-size: 0.72rem;
-            color: #6c7a89;
-        }
-        .mini-file-btn {
-            display: inline-block;
-            padding: 2px 8px;
-            background: #ffffff;
-            border: 1px solid #cbd5e1;
-            border-radius: 999px;
-            color: #475569;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-        .mini-file-btn:hover { background: #e2e8f0; color: #1e293b; }
-        .mini-file-btn input[type="file"] { display: none; }
         .coin-caption-row {
             display: flex;
             justify-content: center;
@@ -746,13 +723,6 @@
                             <button class="btn action-btn" id="roll-btn-3" onclick="rollCoins()">🪙🪙 投げる</button>
                             <button class="btn reset-btn" onclick="resetCoin2()">🔄 リセット</button>
                         </div>
-
-                        <!-- 別の場所の元画像をそのまま当てはめられるコンパクト読込ボタン -->
-                        <div class="coin-img-loader">
-                            <span>顔画像を設定:</span>
-                            <label class="mini-file-btn">金貨<input type="file" accept="image/*" onchange="loadCoinFace(event, 'gold')"></label>
-                            <label class="mini-file-btn">銀貨<input type="file" accept="image/*" onchange="loadCoinFace(event, 'silver')"></label>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -806,19 +776,6 @@
             const fallback = document.getElementById(`${coin}-face-fallback`);
             if (img) img.style.display = 'none';
             if (fallback) fallback.style.display = 'block';
-        }
-
-        function loadCoinFace(event, coin) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = document.getElementById(`${coin}-face-img`);
-                img.style.display = 'block';
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
         }
 
         // キャッシュ済み画像の状態を初期化
