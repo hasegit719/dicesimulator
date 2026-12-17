@@ -11,7 +11,7 @@
             --accent-color: #E74C3C;
             --bg-color: #F8F9FA;
             --text-color: #333333;
-            --dice-size: 70px; /* 1画面に収めるため少し縮小 */
+            --dice-size: 70px; 
             --coin-size: 85px;
         }
         body {
@@ -30,17 +30,16 @@
             background-color: var(--primary-color);
             color: white;
             width: 100%;
-            padding: 0.8rem 0; /* 高さを圧縮 */
+            padding: 0.8rem 0;
             text-align: center;
             box-shadow: 0 4px 6px rgba(0,0,0,0.1);
         }
         h1 { margin: 0; font-size: 1.3rem; letter-spacing: 2px; }
         
-        /* コンテナの幅を広げ、スクロールを減らす */
         .container {
             max-width: 850px;
             width: 95%;
-            margin: 1.5vh auto; /* 縦スクロール回避のため相対値 */
+            margin: 1.5vh auto;
             background: white;
             border-radius: 12px;
             box-shadow: 0 8px 20px rgba(0,0,0,0.06);
@@ -50,65 +49,39 @@
         
         .menu-title { font-size: 1.2rem; margin-bottom: 1.5rem; font-weight: bold; color: #555; }
         
-        /* ボタン類 */
+        /* ボタン基本設定 */
         .btn {
             display: block; width: 100%; padding: 1rem; margin-bottom: 0.8rem;
             font-size: 1.1rem; font-weight: bold; color: white;
             background-color: var(--primary-color); border: none; border-radius: 8px;
             cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 6px rgba(44, 62, 80, 0.2);
         }
-        .btn:hover {
-            background-color: var(--hover-color); transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(44, 62, 80, 0.3);
-        }
+        .btn:hover { background-color: var(--hover-color); transform: translateY(-2px); box-shadow: 0 6px 12px rgba(44, 62, 80, 0.3); }
         .btn:active { transform: translateY(0); }
-        .btn:disabled {
-            background-color: #bdc3c7; cursor: not-allowed;
-            transform: translateY(0); box-shadow: none;
-        }
-        .action-btn { background-color: var(--accent-color); margin-top: 1rem; box-shadow: 0 4px 6px rgba(231, 76, 60, 0.2); }
-        .action-btn:hover { background-color: #C0392B; box-shadow: 0 6px 12px rgba(231, 76, 60, 0.3); }
+        .btn:disabled { background-color: #bdc3c7; cursor: not-allowed; transform: translateY(0); box-shadow: none; }
         
+        /* 実行＆リセット用ボタングループ */
+        .action-group { display: flex; gap: 10px; width: 100%; margin-top: 1.5rem; }
+        .action-group .btn { margin-bottom: 0; }
+        .action-btn { flex: 2.5; background-color: var(--accent-color); box-shadow: 0 4px 6px rgba(231, 76, 60, 0.2); font-size: 1.2rem; }
+        .action-btn:hover { background-color: #C0392B; box-shadow: 0 6px 12px rgba(231, 76, 60, 0.3); }
+        .reset-btn { flex: 1; background-color: #ECF0F1; color: #7F8C8D; box-shadow: 0 2px 4px rgba(0,0,0,0.05); font-size: 1rem; }
+        .reset-btn:hover { background-color: #BDC3C7; color: #2C3E50; }
+
         #app-area { display: none; }
         #mode-title {
             margin-top: 0; color: var(--primary-color);
-            border-bottom: 2px solid var(--bg-color); padding-bottom: 0.5rem; margin-bottom: 1rem;
-            font-size: 1.3rem;
+            border-bottom: 2px solid var(--bg-color); padding-bottom: 0.5rem; margin-bottom: 1rem; font-size: 1.3rem;
         }
         .back-btn { background-color: #95A5A6; width: auto; padding: 0.8rem 2rem; margin: 1.5rem auto 0; font-size: 1rem; }
         .back-btn:hover { background-color: #7F8C8D; }
         
-        /* -----------------------
-           左右分割レイアウト（重要）
-        ----------------------- */
-        .split-layout {
-            display: flex;
-            flex-direction: row; /* 左: 表, 右: シミュレーター */
-            justify-content: space-between;
-            align-items: center;
-            gap: 2rem;
-            flex-wrap: wrap-reverse; /* 画面が狭い場合は表が下へ */
-        }
-        .left-panel {
-            flex: 1.2; /* 表の幅を少し広めに */
-            min-width: 300px;
-        }
-        .right-panel {
-            flex: 1;
-            min-width: 250px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            background: var(--bg-color);
-            border-radius: 12px;
-            padding: 2rem 1rem;
-            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
-        }
+        /* 左右分割レイアウト */
+        .split-layout { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 2rem; flex-wrap: wrap-reverse; }
+        .left-panel { flex: 1.2; min-width: 300px; }
+        .right-panel { flex: 1; min-width: 250px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--bg-color); border-radius: 12px; padding: 2rem 1rem; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05); }
 
-        /* -----------------------
-           集計表スタイル (高さ圧縮)
-        ----------------------- */
+        /* 集計表スタイル */
         .stats-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: white; }
         .stats-table th, .stats-table td { border: 1px solid #ddd; padding: 0.35rem 0.5rem; text-align: center; }
         .stats-table th { background-color: var(--primary-color); color: white; }
@@ -118,23 +91,53 @@
         .mode-section { display: none; } .mode-section.active { display: block; }
 
         /* -----------------------
-           サイコロ 3Dスタイル 
+           サイコロ 3Dスタイル（超リアル角仕様）
         ----------------------- */
         .dice-scene { width: var(--dice-size); height: var(--dice-size); perspective: 800px; cursor: pointer; }
-        .single-dice-wrapper { display: flex; justify-content: center; margin-bottom: 1.5rem; }
-        .two-dice-wrapper { display: flex; justify-content: center; gap: 20px; margin-bottom: 1.5rem; cursor: pointer; }
+        .single-dice-wrapper { display: flex; justify-content: center; margin-bottom: 1rem; }
+        .two-dice-wrapper { display: flex; justify-content: center; gap: 25px; margin-bottom: 1rem; cursor: pointer; }
         .dice {
             width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
             transition: transform 1.5s cubic-bezier(0.17, 0.84, 0.44, 1.03); transform: rotateX(-15deg) rotateY(15deg);
         }
+        
         .dice-face {
-            position: absolute; width: var(--dice-size); height: var(--dice-size); background: white;
-            border: 2px solid #e0e0e0; border-radius: 20%; box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+            position: absolute; width: var(--dice-size); height: var(--dice-size);
+            border-radius: 20%; /* 角に丸みを持たせる */
             display: grid; grid-template-areas: "a b c" "d e f" "g h i"; padding: 10px; box-sizing: border-box;
+            /* 内部レイヤーを有効化するために3D保持 */
+            transform-style: preserve-3d;
         }
-        .dice-face.red-dice { background-color: #E74C3C; border-color: #C0392B; }
-        .dice-face.blue-dice { background-color: #3498DB; border-color: #2980B9; }
 
+        /* 内部レイヤー（ソリッドな角の再現：疑似要素で厚みを作る） */
+        .dice-face::before, .dice-face::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            box-sizing: border-box; z-index: -1;
+        }
+
+        /* 各色のサイコロと内部レイヤーのデザイン */
+        .white-dice {
+            background: linear-gradient(135deg, #ffffff, #f4f4f4);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+        }
+        .white-dice::before { background-color: #eaeaea; transform: translateZ(-2px); border-radius: 12%; }
+        .white-dice::after  { background-color: #dcdcdc; transform: translateZ(-4px); border-radius: 2%; }
+
+        .red-dice {
+            background: linear-gradient(135deg, #E74C3C, #D64536);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+        }
+        .red-dice::before { background-color: #C0392B; transform: translateZ(-2px); border-radius: 12%; }
+        .red-dice::after  { background-color: #A93226; transform: translateZ(-4px); border-radius: 2%; }
+
+        .blue-dice {
+            background: linear-gradient(135deg, #3498DB, #2F89C5);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
+        }
+        .blue-dice::before { background-color: #2980B9; transform: translateZ(-2px); border-radius: 12%; }
+        .blue-dice::after  { background-color: #2471A3; transform: translateZ(-4px); border-radius: 2%; }
+
+        /* 面の配置 */
         .front  { transform: rotateY(0deg) translateZ(calc(var(--dice-size) / 2)); }
         .back   { transform: rotateY(180deg) translateZ(calc(var(--dice-size) / 2)); }
         .right  { transform: rotateY(90deg) translateZ(calc(var(--dice-size) / 2)); }
@@ -142,8 +145,10 @@
         .top    { transform: rotateX(90deg) translateZ(calc(var(--dice-size) / 2)); }
         .bottom { transform: rotateX(-90deg) translateZ(calc(var(--dice-size) / 2)); }
 
-        .dot { width: 14px; height: 14px; background-color: #333; border-radius: 50%; align-self: center; justify-self: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
-        .dot.red-dot { background-color: #E74C3C; }
+        /* 目（ドット）のデザイン */
+        .dot { width: 14px; height: 14px; border-radius: 50%; align-self: center; justify-self: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+        .white-dice .dot { background-color: #333; }
+        .white-dice .dot.red-dot { background-color: #E74C3C; }
         .red-dice .dot, .blue-dice .dot { background-color: white; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2); }
 
         .face-1 .dot:nth-child(1) { grid-area: e; }
@@ -154,49 +159,21 @@
         .face-6 .dot:nth-child(1) { grid-area: a; } .face-6 .dot:nth-child(2) { grid-area: d; } .face-6 .dot:nth-child(3) { grid-area: g; } .face-6 .dot:nth-child(4) { grid-area: c; } .face-6 .dot:nth-child(5) { grid-area: f; } .face-6 .dot:nth-child(6) { grid-area: i; }
 
         /* -----------------------
-           コイン 3Dスタイル (重厚デザイン)
+           コイン 3Dスタイル
         ----------------------- */
-        .two-coins-wrapper { display: flex; justify-content: center; gap: 30px; margin-bottom: 1.5rem; cursor: pointer; }
+        .two-coins-wrapper { display: flex; justify-content: center; gap: 30px; margin-bottom: 1rem; cursor: pointer; }
         .coin-scene { width: var(--coin-size); height: var(--coin-size); perspective: 1000px; }
-        .coin {
-            width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
-            transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.3, 1.05); transform: rotateX(60deg) rotateY(10deg);
-        }
-        
-        .coin-part {
-            position: absolute; width: 100%; height: 100%; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; box-sizing: border-box;
-        }
+        .coin { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.3, 1.05); transform: rotateX(60deg) rotateY(10deg); }
+        .coin-part { position: absolute; width: 100%; height: 100%; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-sizing: border-box; }
+        .coin-front { transform: translateZ(4px); } .coin-back { transform: rotateX(180deg) translateZ(4px); }
+        .coin-edge-1 { transform: translateZ(3px); } .coin-edge-2 { transform: translateZ(2px); } .coin-edge-3 { transform: translateZ(1px); } .coin-edge-4 { transform: translateZ(0px); } .coin-edge-5 { transform: translateZ(-1px); } .coin-edge-6 { transform: translateZ(-2px); } .coin-edge-7 { transform: translateZ(-3px); }
 
-        .coin-front { transform: translateZ(4px); }
-        .coin-back { transform: rotateX(180deg) translateZ(4px); }
-        
-        .coin-edge-1 { transform: translateZ(3px); } .coin-edge-2 { transform: translateZ(2px); }
-        .coin-edge-3 { transform: translateZ(1px); } .coin-edge-4 { transform: translateZ(0px); }
-        .coin-edge-5 { transform: translateZ(-1px); } .coin-edge-6 { transform: translateZ(-2px); }
-        .coin-edge-7 { transform: translateZ(-3px); }
-
-        /* 金貨デザイン (二重線+グラデーション) */
-        .coin.gold .coin-front, .coin.gold .coin-back {
-            background: radial-gradient(circle at 30% 30%, #FFDF00, #DAA520 80%, #B8860B);
-            border: 3px double #8B6508; color: #8B6508;
-            box-shadow: inset 0 0 12px rgba(139, 101, 8, 0.6);
-        }
+        .coin.gold .coin-front, .coin.gold .coin-back { background: radial-gradient(circle at 30% 30%, #FFDF00, #DAA520 80%, #B8860B); border: 3px double #8B6508; color: #8B6508; box-shadow: inset 0 0 12px rgba(139, 101, 8, 0.6); }
         .coin.gold .coin-part:not(.coin-front):not(.coin-back) { background-color: #B8860B; }
-
-        /* 銀貨デザイン */
-        .coin.silver .coin-front, .coin.silver .coin-back {
-            background: radial-gradient(circle at 30% 30%, #FFFFFF, #C0C0C0 80%, #A9A9A9);
-            border: 3px double #696969; color: #4F4F4F;
-            box-shadow: inset 0 0 12px rgba(105, 105, 105, 0.5);
-        }
+        .coin.silver .coin-front, .coin.silver .coin-back { background: radial-gradient(circle at 30% 30%, #FFFFFF, #C0C0C0 80%, #A9A9A9); border: 3px double #696969; color: #4F4F4F; box-shadow: inset 0 0 12px rgba(105, 105, 105, 0.5); }
         .coin.silver .coin-part:not(.coin-front):not(.coin-back) { background-color: #808080; }
 
-        /* コイン内部の刻印（エンボス加工） */
-        .coin-inner {
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            filter: drop-shadow(1px 1px 1px rgba(255,255,255,0.7)) drop-shadow(-1px -1px 1px rgba(0,0,0,0.4));
-        }
+        .coin-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; filter: drop-shadow(1px 1px 1px rgba(255,255,255,0.7)) drop-shadow(-1px -1px 1px rgba(0,0,0,0.4)); }
         .coin-label { font-size: 0.75rem; font-weight: 900; margin-top: 2px; letter-spacing: 1px; }
 
     </style>
@@ -243,16 +220,19 @@
                         <div class="single-dice-wrapper">
                             <div class="dice-scene" onclick="rollSingleDice()" title="タップして振る">
                                 <div class="dice" id="single-dice">
-                                    <div class="dice-face front face-1"><div class="dot red-dot"></div></div>
-                                    <div class="dice-face back face-6"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-                                    <div class="dice-face right face-2"><div class="dot"></div><div class="dot"></div></div>
-                                    <div class="dice-face left face-5"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-                                    <div class="dice-face top face-3"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
-                                    <div class="dice-face bottom face-4"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                                    <div class="dice-face front face-1 white-dice"><div class="dot red-dot"></div></div>
+                                    <div class="dice-face back face-6 white-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                                    <div class="dice-face right face-2 white-dice"><div class="dot"></div><div class="dot"></div></div>
+                                    <div class="dice-face left face-5 white-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                                    <div class="dice-face top face-3 white-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
+                                    <div class="dice-face bottom face-4 white-dice"><div class="dot"></div><div class="dot"></div><div class="dot"></div><div class="dot"></div></div>
                                 </div>
                             </div>
                         </div>
-                        <button class="btn action-btn" id="roll-btn-1" onclick="rollSingleDice()">🎲 投げる</button>
+                        <div class="action-group">
+                            <button class="btn action-btn" id="roll-btn-1" onclick="rollSingleDice()">🎲 投げる</button>
+                            <button class="btn reset-btn" onclick="resetDice1()">🔄 リセット</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -306,7 +286,10 @@
                                 </div>
                             </div>
                         </div>
-                        <button class="btn action-btn" id="roll-btn-2" onclick="rollDoubleDice()">🎲🎲 投げる</button>
+                        <div class="action-group">
+                            <button class="btn action-btn" id="roll-btn-2" onclick="rollDoubleDice()">🎲🎲 投げる</button>
+                            <button class="btn reset-btn" onclick="resetDice2()">🔄 リセット</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -331,13 +314,11 @@
                     <!-- 右：シミュレーター -->
                     <div class="right-panel">
                         <div class="two-coins-wrapper" onclick="rollCoins()" title="タップして投げる">
-                            
-                            <!-- 1枚目: 金貨 -->
+                            <!-- 金貨 -->
                             <div class="coin-scene">
                                 <div class="coin gold" id="coin-gold">
                                     <div class="coin-part coin-front">
                                         <div class="coin-inner">
-                                            <!-- 王冠の刻印 -->
                                             <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
                                                 <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
                                             </svg>
@@ -347,7 +328,6 @@
                                     <div class="coin-part coin-edge-1"></div><div class="coin-part coin-edge-2"></div><div class="coin-part coin-edge-3"></div><div class="coin-part coin-edge-4"></div><div class="coin-part coin-edge-5"></div><div class="coin-part coin-edge-6"></div><div class="coin-part coin-edge-7"></div>
                                     <div class="coin-part coin-back">
                                         <div class="coin-inner">
-                                            <!-- 神殿の刻印 -->
                                             <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
                                                 <path d="M12 3L2 12h3v8H2v2h20v-2h-3v-8h3L12 3zm-3 17H7v-7h2v7zm4 0h-2v-7h2v7zm4 0h-2v-7h2v7z"/>
                                             </svg>
@@ -356,8 +336,7 @@
                                     </div>
                                 </div>
                             </div>
-                            
-                            <!-- 2枚目: 銀貨 -->
+                            <!-- 銀貨 -->
                             <div class="coin-scene">
                                 <div class="coin silver" id="coin-silver">
                                     <div class="coin-part coin-front">
@@ -379,9 +358,11 @@
                                     </div>
                                 </div>
                             </div>
-                            
                         </div>
-                        <button class="btn action-btn" id="roll-btn-3" onclick="rollCoins()">🪙🪙 投げる</button>
+                        <div class="action-group">
+                            <button class="btn action-btn" id="roll-btn-3" onclick="rollCoins()">🪙🪙 投げる</button>
+                            <button class="btn reset-btn" onclick="resetCoin2()">🔄 リセット</button>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -433,16 +414,24 @@
         }
 
         function updateTable(prefix, min, max, countsArray, total, highlightIndex) {
+            // 前のハイライトを消去
+            const tbody = document.getElementById(`${prefix}-tbody`);
+            if (tbody) {
+                tbody.querySelectorAll('tr').forEach(r => r.classList.remove('highlight'));
+            }
+
+            // 新しい結果をハイライト（リセット時は highlightIndex を -1 等にする）
             const row = document.getElementById(`row-${prefix}-${highlightIndex}`);
-            row.classList.remove('highlight');
-            void row.offsetWidth; 
-            row.classList.add('highlight');
+            if (row) {
+                void row.offsetWidth; 
+                row.classList.add('highlight');
+            }
 
             const direction = min <= max ? 1 : -1;
             for (let i = min; i !== max + direction; i += direction) {
                 const countTd = document.querySelector(`#row-${prefix}-${i} .count`);
                 const relTd = document.querySelector(`#row-${prefix}-${i} .rel-freq`);
-                const relFreq = countsArray[i] / total;
+                const relFreq = total > 0 ? countsArray[i] / total : 0;
                 countTd.textContent = countsArray[i];
                 relTd.textContent = relFreq.toFixed(3); 
             }
@@ -451,7 +440,7 @@
         }
 
         /* -----------------------------------------
-           各モードのロジック
+           モード1：サイコロ1個
         ----------------------------------------- */
         let d1_totalRolls = 0; let d1_counts = [0, 0, 0, 0, 0, 0, 0];
         let isRolling1 = false; let d1_rotX = -15, d1_rotY = 15;
@@ -476,6 +465,16 @@
             }, 1500);
         }
 
+        function resetDice1() {
+            if (isRolling1) return;
+            d1_totalRolls = 0;
+            d1_counts = [0, 0, 0, 0, 0, 0, 0];
+            updateTable('d1', 1, 6, d1_counts, d1_totalRolls, -1);
+        }
+
+        /* -----------------------------------------
+           モード2：サイコロ2個
+        ----------------------------------------- */
         let d2_totalRolls = 0; let d2_counts = new Array(13).fill(0);
         let isRolling2 = false;
         let red_rotX = -15, red_rotY = 15; let blue_rotX = -15, blue_rotY = 15;
@@ -507,6 +506,16 @@
             }, 1500);
         }
 
+        function resetDice2() {
+            if (isRolling2) return;
+            d2_totalRolls = 0;
+            d2_counts = new Array(13).fill(0);
+            updateTable('d2', 2, 12, d2_counts, d2_totalRolls, -1);
+        }
+
+        /* -----------------------------------------
+           モード3：コイン2枚
+        ----------------------------------------- */
         let c2_totalRolls = 0; let c2_counts = [0, 0, 0]; 
         let isRolling3 = false;
         let gold_rotX = 60, gold_rotY = 10; let silver_rotX = 60, silver_rotY = 10;
@@ -540,6 +549,13 @@
                 updateTable('c2', 2, 0, c2_counts, c2_totalRolls, sum);
                 isRolling3 = false; btn.disabled = false; btn.textContent = '🪙🪙 投げる';
             }, 1500);
+        }
+
+        function resetCoin2() {
+            if (isRolling3) return;
+            c2_totalRolls = 0;
+            c2_counts = [0, 0, 0];
+            updateTable('c2', 2, 0, c2_counts, c2_totalRolls, -1);
         }
     </script>
 </body>
