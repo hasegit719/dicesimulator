@@ -12,7 +12,7 @@
             --bg-color: #F8F9FA;
             --text-color: #333333;
             --dice-size: 70px; 
-            --coin-size: 85px;
+            --coin-size: 90px; /* 細密なデザインを活かすため少し拡大 */
         }
         body {
             font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
@@ -91,7 +91,7 @@
         .mode-section { display: none; } .mode-section.active { display: block; }
 
         /* -----------------------
-           サイコロ 3Dスタイル（超リアル角仕様）
+           サイコロ 3Dスタイル
         ----------------------- */
         .dice-scene { width: var(--dice-size); height: var(--dice-size); perspective: 800px; cursor: pointer; }
         .single-dice-wrapper { display: flex; justify-content: center; margin-bottom: 1rem; }
@@ -103,41 +103,23 @@
         
         .dice-face {
             position: absolute; width: var(--dice-size); height: var(--dice-size);
-            border-radius: 20%; /* 角に丸みを持たせる */
-            display: grid; grid-template-areas: "a b c" "d e f" "g h i"; padding: 10px; box-sizing: border-box;
-            /* 内部レイヤーを有効化するために3D保持 */
+            border-radius: 20%; display: grid; grid-template-areas: "a b c" "d e f" "g h i"; padding: 10px; box-sizing: border-box;
             transform-style: preserve-3d;
         }
 
-        /* 内部レイヤー（ソリッドな角の再現：疑似要素で厚みを作る） */
         .dice-face::before, .dice-face::after {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-            box-sizing: border-box; z-index: -1;
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; z-index: -1;
         }
-
-        /* 各色のサイコロと内部レイヤーのデザイン */
-        .white-dice {
-            background: linear-gradient(135deg, #ffffff, #f4f4f4);
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
-        }
+        .white-dice { background: linear-gradient(135deg, #ffffff, #f4f4f4); box-shadow: inset 0 0 10px rgba(0,0,0,0.1); }
         .white-dice::before { background-color: #eaeaea; transform: translateZ(-2px); border-radius: 12%; }
         .white-dice::after  { background-color: #dcdcdc; transform: translateZ(-4px); border-radius: 2%; }
-
-        .red-dice {
-            background: linear-gradient(135deg, #E74C3C, #D64536);
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
-        }
+        .red-dice { background: linear-gradient(135deg, #E74C3C, #D64536); box-shadow: inset 0 0 10px rgba(0,0,0,0.2); }
         .red-dice::before { background-color: #C0392B; transform: translateZ(-2px); border-radius: 12%; }
         .red-dice::after  { background-color: #A93226; transform: translateZ(-4px); border-radius: 2%; }
-
-        .blue-dice {
-            background: linear-gradient(135deg, #3498DB, #2F89C5);
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.2);
-        }
+        .blue-dice { background: linear-gradient(135deg, #3498DB, #2F89C5); box-shadow: inset 0 0 10px rgba(0,0,0,0.2); }
         .blue-dice::before { background-color: #2980B9; transform: translateZ(-2px); border-radius: 12%; }
         .blue-dice::after  { background-color: #2471A3; transform: translateZ(-4px); border-radius: 2%; }
 
-        /* 面の配置 */
         .front  { transform: rotateY(0deg) translateZ(calc(var(--dice-size) / 2)); }
         .back   { transform: rotateY(180deg) translateZ(calc(var(--dice-size) / 2)); }
         .right  { transform: rotateY(90deg) translateZ(calc(var(--dice-size) / 2)); }
@@ -145,12 +127,10 @@
         .top    { transform: rotateX(90deg) translateZ(calc(var(--dice-size) / 2)); }
         .bottom { transform: rotateX(-90deg) translateZ(calc(var(--dice-size) / 2)); }
 
-        /* 目（ドット）のデザイン */
         .dot { width: 14px; height: 14px; border-radius: 50%; align-self: center; justify-self: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
         .white-dice .dot { background-color: #333; }
         .white-dice .dot.red-dot { background-color: #E74C3C; }
         .red-dice .dot, .blue-dice .dot { background-color: white; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2); }
-
         .face-1 .dot:nth-child(1) { grid-area: e; }
         .face-2 .dot:nth-child(1) { grid-area: a; } .face-2 .dot:nth-child(2) { grid-area: i; }
         .face-3 .dot:nth-child(1) { grid-area: a; } .face-3 .dot:nth-child(2) { grid-area: e; } .face-3 .dot:nth-child(3) { grid-area: i; }
@@ -159,7 +139,7 @@
         .face-6 .dot:nth-child(1) { grid-area: a; } .face-6 .dot:nth-child(2) { grid-area: d; } .face-6 .dot:nth-child(3) { grid-area: g; } .face-6 .dot:nth-child(4) { grid-area: c; } .face-6 .dot:nth-child(5) { grid-area: f; } .face-6 .dot:nth-child(6) { grid-area: i; }
 
         /* -----------------------
-           コイン 3Dスタイル
+           コイン 3Dスタイル (極上リアル表現)
         ----------------------- */
         .two-coins-wrapper { display: flex; justify-content: center; gap: 30px; margin-bottom: 1rem; cursor: pointer; }
         .coin-scene { width: var(--coin-size); height: var(--coin-size); perspective: 1000px; }
@@ -168,13 +148,21 @@
         .coin-front { transform: translateZ(4px); } .coin-back { transform: rotateX(180deg) translateZ(4px); }
         .coin-edge-1 { transform: translateZ(3px); } .coin-edge-2 { transform: translateZ(2px); } .coin-edge-3 { transform: translateZ(1px); } .coin-edge-4 { transform: translateZ(0px); } .coin-edge-5 { transform: translateZ(-1px); } .coin-edge-6 { transform: translateZ(-2px); } .coin-edge-7 { transform: translateZ(-3px); }
 
-        .coin.gold .coin-front, .coin.gold .coin-back { background: radial-gradient(circle at 30% 30%, #FFDF00, #DAA520 80%, #B8860B); border: 3px double #8B6508; color: #8B6508; box-shadow: inset 0 0 12px rgba(139, 101, 8, 0.6); }
+        /* 表面の金属光沢（放射状の反射） */
+        .coin-front::after, .coin-back::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 50%;
+            background: conic-gradient(from 45deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.35) 15%, rgba(255,255,255,0) 30%, rgba(255,255,255,0) 50%, rgba(255,255,255,0.35) 65%, rgba(255,255,255,0) 80%);
+            z-index: 1; pointer-events: none; mix-blend-mode: overlay;
+        }
+
+        .coin.gold .coin-front, .coin.gold .coin-back { background: radial-gradient(circle at 30% 30%, #FFDF00, #DAA520 80%, #B8860B); border: 2px solid #8B6508; color: #8B6508; box-shadow: inset 0 0 15px rgba(139, 101, 8, 0.8); }
         .coin.gold .coin-part:not(.coin-front):not(.coin-back) { background-color: #B8860B; }
-        .coin.silver .coin-front, .coin.silver .coin-back { background: radial-gradient(circle at 30% 30%, #FFFFFF, #C0C0C0 80%, #A9A9A9); border: 3px double #696969; color: #4F4F4F; box-shadow: inset 0 0 12px rgba(105, 105, 105, 0.5); }
+        .coin.silver .coin-front, .coin.silver .coin-back { background: radial-gradient(circle at 30% 30%, #FFFFFF, #C0C0C0 80%, #A9A9A9); border: 2px solid #696969; color: #4F4F4F; box-shadow: inset 0 0 15px rgba(105, 105, 105, 0.7); }
         .coin.silver .coin-part:not(.coin-front):not(.coin-back) { background-color: #808080; }
 
-        .coin-inner { display: flex; flex-direction: column; align-items: center; justify-content: center; filter: drop-shadow(1px 1px 1px rgba(255,255,255,0.7)) drop-shadow(-1px -1px 1px rgba(0,0,0,0.4)); }
-        .coin-label { font-size: 0.75rem; font-weight: 900; margin-top: 2px; letter-spacing: 1px; }
+        /* SVGのエンボス加工（立体的シャドウ） */
+        .coin-inner { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; z-index: 2; position: relative; }
+        .coin-inner svg { width: 90%; height: 90%; filter: drop-shadow(-1px -1px 1px rgba(255,255,255,0.6)) drop-shadow(1px 1px 1.5px rgba(0,0,0,0.6)); }
 
     </style>
 </head>
@@ -295,7 +283,7 @@
             </div>
 
             <!-- ==============================
-                 モード3：コイン2枚
+                 モード3：コイン2枚 (精巧デザイン)
             =============================== -->
             <div id="coin2-section" class="mode-section">
                 <div class="split-layout">
@@ -314,46 +302,95 @@
                     <!-- 右：シミュレーター -->
                     <div class="right-panel">
                         <div class="two-coins-wrapper" onclick="rollCoins()" title="タップして投げる">
+                            
                             <!-- 金貨 -->
                             <div class="coin-scene">
                                 <div class="coin gold" id="coin-gold">
                                     <div class="coin-part coin-front">
                                         <div class="coin-inner">
-                                            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
-                                                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+                                            <!-- 人物A：皇帝の横顔 -->
+                                            <svg viewBox="0 0 100 100">
+                                              <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3" fill="none"/>
+                                              <circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="0.5" fill="none"/>
+                                              <path d="M45,20 C35,20 28,30 32,45 C30,48 26,50 26,53 C26,55 28,56 29,58 C28,61 27,62 30,64 C33,66 33,70 32,74 C31,77 34,80 40,82 C55,85 68,80 72,70 C75,60 70,45 65,35 C62,28 55,20 45,20 Z" fill="currentColor"/>
+                                              <!-- ディテールのスリット -->
+                                              <path d="M26,53 C28,52 30,52 32,53" stroke="#DAA520" stroke-width="1.5" fill="none"/> 
+                                              <path d="M65,35 C55,30 45,35 40,40" stroke="#DAA520" stroke-width="1.5" fill="none"/>
+                                              <path d="M62,28 C52,25 42,30 38,35" stroke="#DAA520" stroke-width="1.5" fill="none"/>
+                                              <text x="50" y="16" font-size="8" text-anchor="middle" font-weight="bold" fill="currentColor" letter-spacing="1.5">EMPEROR</text>
+                                              <text x="50" y="93" font-size="7" text-anchor="middle" font-weight="bold" fill="currentColor">表</text>
                                             </svg>
-                                            <span class="coin-label">表</span>
                                         </div>
                                     </div>
                                     <div class="coin-part coin-edge-1"></div><div class="coin-part coin-edge-2"></div><div class="coin-part coin-edge-3"></div><div class="coin-part coin-edge-4"></div><div class="coin-part coin-edge-5"></div><div class="coin-part coin-edge-6"></div><div class="coin-part coin-edge-7"></div>
                                     <div class="coin-part coin-back">
                                         <div class="coin-inner">
-                                            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
-                                                <path d="M12 3L2 12h3v8H2v2h20v-2h-3v-8h3L12 3zm-3 17H7v-7h2v7zm4 0h-2v-7h2v7zm4 0h-2v-7h2v7z"/>
+                                            <!-- 王冠と薔薇 (金貨用) -->
+                                            <svg viewBox="0 0 100 100">
+                                              <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3" fill="none"/>
+                                              <circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="0.5" fill="none"/>
+                                              <path d="M25,45 L35,25 L50,40 L65,25 L75,45 L70,55 L30,55 Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                                              <path d="M32,55 L32,58 L68,58 L68,55 Z" fill="currentColor"/>
+                                              <circle cx="35" cy="25" r="3.5" fill="currentColor"/>
+                                              <circle cx="50" cy="40" r="3.5" fill="currentColor"/>
+                                              <circle cx="65" cy="25" r="3.5" fill="currentColor"/>
+                                              <circle cx="25" cy="45" r="2" fill="currentColor"/>
+                                              <circle cx="75" cy="45" r="2" fill="currentColor"/>
+                                              <path d="M40,55 L40,52 L60,52 L60,55 Z" fill="#DAA520"/> 
+                                              <g transform="translate(50, 74) scale(0.95)">
+                                                <path d="M0,0 C-15,-8 -22,0 -15,8 C-5,5 0,0 0,0 Z" fill="currentColor"/>
+                                                <path d="M0,0 C15,-8 22,0 15,8 C5,5 0,0 0,0 Z" fill="currentColor"/>
+                                                <path d="M-10,-10 C-15,-20 0,-25 5,-15 C15,-25 25,-15 15,-5 C25,5 15,15 5,10 C-5,20 -15,10 -10,-10 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+                                                <path d="M-5,-5 C-10,-10 0,-15 5,-5 C10,-10 15,0 5,5 C0,10 -5,5 -5,-5 Z" fill="currentColor"/>
+                                              </g>
+                                              <text x="50" y="93" font-size="7" text-anchor="middle" font-weight="bold" fill="currentColor">裏</text>
                                             </svg>
-                                            <span class="coin-label">裏</span>
                                         </div>
                                     </div>
                                 </div>
                             </div>
+                            
                             <!-- 銀貨 -->
                             <div class="coin-scene">
                                 <div class="coin silver" id="coin-silver">
                                     <div class="coin-part coin-front">
                                         <div class="coin-inner">
-                                            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
-                                                <path d="M5 16L3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"/>
+                                            <!-- 人物B：女王の横顔 -->
+                                            <svg viewBox="0 0 100 100">
+                                              <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3" fill="none"/>
+                                              <circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="0.5" fill="none"/>
+                                              <path d="M55,20 C42,20 32,28 35,42 C32,44 28,47 28,50 C28,52 30,54 31,56 C29,59 29,61 32,63 C35,65 37,68 36,73 C35,76 38,80 44,82 C58,85 72,82 76,70 C79,60 78,45 70,32 C66,24 60,20 55,20 Z" fill="currentColor"/>
+                                              <circle cx="66" cy="36" r="4" fill="#C0C0C0"/>
+                                              <path d="M66,36 C58,36 48,40 45,45" stroke="#C0C0C0" stroke-width="1.5" fill="none"/>
+                                              <path d="M35,42 C40,40 45,42 50,45" stroke="#C0C0C0" stroke-width="1.5" fill="none"/>
+                                              <text x="50" y="16" font-size="8" text-anchor="middle" font-weight="bold" fill="currentColor" letter-spacing="1.5">QUEEN</text>
+                                              <text x="50" y="93" font-size="7" text-anchor="middle" font-weight="bold" fill="currentColor">表</text>
                                             </svg>
-                                            <span class="coin-label">表</span>
                                         </div>
                                     </div>
                                     <div class="coin-part coin-edge-1"></div><div class="coin-part coin-edge-2"></div><div class="coin-part coin-edge-3"></div><div class="coin-part coin-edge-4"></div><div class="coin-part coin-edge-5"></div><div class="coin-part coin-edge-6"></div><div class="coin-part coin-edge-7"></div>
                                     <div class="coin-part coin-back">
                                         <div class="coin-inner">
-                                            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor">
-                                                <path d="M12 3L2 12h3v8H2v2h20v-2h-3v-8h3L12 3zm-3 17H7v-7h2v7zm4 0h-2v-7h2v7zm4 0h-2v-7h2v7z"/>
+                                            <!-- 王冠と薔薇 (銀貨用) -->
+                                            <svg viewBox="0 0 100 100">
+                                              <circle cx="50" cy="50" r="46" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 3" fill="none"/>
+                                              <circle cx="50" cy="50" r="43" stroke="currentColor" stroke-width="0.5" fill="none"/>
+                                              <path d="M25,45 L35,25 L50,40 L65,25 L75,45 L70,55 L30,55 Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+                                              <path d="M32,55 L32,58 L68,58 L68,55 Z" fill="currentColor"/>
+                                              <circle cx="35" cy="25" r="3.5" fill="currentColor"/>
+                                              <circle cx="50" cy="40" r="3.5" fill="currentColor"/>
+                                              <circle cx="65" cy="25" r="3.5" fill="currentColor"/>
+                                              <circle cx="25" cy="45" r="2" fill="currentColor"/>
+                                              <circle cx="75" cy="45" r="2" fill="currentColor"/>
+                                              <path d="M40,55 L40,52 L60,52 L60,55 Z" fill="#C0C0C0"/> 
+                                              <g transform="translate(50, 74) scale(0.95)">
+                                                <path d="M0,0 C-15,-8 -22,0 -15,8 C-5,5 0,0 0,0 Z" fill="currentColor"/>
+                                                <path d="M0,0 C15,-8 22,0 15,8 C5,5 0,0 0,0 Z" fill="currentColor"/>
+                                                <path d="M-10,-10 C-15,-20 0,-25 5,-15 C15,-25 25,-15 15,-5 C25,5 15,15 5,10 C-5,20 -15,10 -10,-10 Z" fill="none" stroke="currentColor" stroke-width="2"/>
+                                                <path d="M-5,-5 C-10,-10 0,-15 5,-5 C10,-10 15,0 5,5 C0,10 -5,5 -5,-5 Z" fill="currentColor"/>
+                                              </g>
+                                              <text x="50" y="93" font-size="7" text-anchor="middle" font-weight="bold" fill="currentColor">裏</text>
                                             </svg>
-                                            <span class="coin-label">裏</span>
                                         </div>
                                     </div>
                                 </div>
@@ -414,13 +451,11 @@
         }
 
         function updateTable(prefix, min, max, countsArray, total, highlightIndex) {
-            // 前のハイライトを消去
             const tbody = document.getElementById(`${prefix}-tbody`);
             if (tbody) {
                 tbody.querySelectorAll('tr').forEach(r => r.classList.remove('highlight'));
             }
 
-            // 新しい結果をハイライト（リセット時は highlightIndex を -1 等にする）
             const row = document.getElementById(`row-${prefix}-${highlightIndex}`);
             if (row) {
                 void row.offsetWidth; 
@@ -440,7 +475,7 @@
         }
 
         /* -----------------------------------------
-           モード1：サイコロ1個
+           各モードのロジック
         ----------------------------------------- */
         let d1_totalRolls = 0; let d1_counts = [0, 0, 0, 0, 0, 0, 0];
         let isRolling1 = false; let d1_rotX = -15, d1_rotY = 15;
@@ -464,17 +499,12 @@
                 isRolling1 = false; btn.disabled = false; btn.textContent = '🎲 投げる';
             }, 1500);
         }
-
         function resetDice1() {
             if (isRolling1) return;
-            d1_totalRolls = 0;
-            d1_counts = [0, 0, 0, 0, 0, 0, 0];
+            d1_totalRolls = 0; d1_counts = [0, 0, 0, 0, 0, 0, 0];
             updateTable('d1', 1, 6, d1_counts, d1_totalRolls, -1);
         }
 
-        /* -----------------------------------------
-           モード2：サイコロ2個
-        ----------------------------------------- */
         let d2_totalRolls = 0; let d2_counts = new Array(13).fill(0);
         let isRolling2 = false;
         let red_rotX = -15, red_rotY = 15; let blue_rotX = -15, blue_rotY = 15;
@@ -505,17 +535,12 @@
                 isRolling2 = false; btn.disabled = false; btn.textContent = '🎲🎲 投げる';
             }, 1500);
         }
-
         function resetDice2() {
             if (isRolling2) return;
-            d2_totalRolls = 0;
-            d2_counts = new Array(13).fill(0);
+            d2_totalRolls = 0; d2_counts = new Array(13).fill(0);
             updateTable('d2', 2, 12, d2_counts, d2_totalRolls, -1);
         }
 
-        /* -----------------------------------------
-           モード3：コイン2枚
-        ----------------------------------------- */
         let c2_totalRolls = 0; let c2_counts = [0, 0, 0]; 
         let isRolling3 = false;
         let gold_rotX = 60, gold_rotY = 10; let silver_rotX = 60, silver_rotY = 10;
@@ -534,12 +559,9 @@
             const targetX_Silver = resSilver === 1 ? 0 : 180;
 
             gold_rotX = Math.floor(gold_rotX / 360) * 360 + ((Math.floor(Math.random() * 3) + 5) * 360) + targetX_Gold;
-            gold_rotY = (Math.random() * 20 - 10); 
-            const gold_rotZ = (Math.random() * 20 - 10);
-            
+            gold_rotY = (Math.random() * 20 - 10); const gold_rotZ = (Math.random() * 20 - 10);
             silver_rotX = Math.floor(silver_rotX / 360) * 360 + ((Math.floor(Math.random() * 3) + 6) * 360) + targetX_Silver;
-            silver_rotY = (Math.random() * 20 - 10);
-            const silver_rotZ = (Math.random() * 20 - 10);
+            silver_rotY = (Math.random() * 20 - 10); const silver_rotZ = (Math.random() * 20 - 10);
 
             document.getElementById('coin-gold').style.transform = `rotateX(${gold_rotX}deg) rotateY(${gold_rotY}deg) rotateZ(${gold_rotZ}deg)`;
             document.getElementById('coin-silver').style.transform = `rotateX(${silver_rotX}deg) rotateY(${silver_rotY}deg) rotateZ(${silver_rotZ}deg)`;
@@ -550,11 +572,9 @@
                 isRolling3 = false; btn.disabled = false; btn.textContent = '🪙🪙 投げる';
             }, 1500);
         }
-
         function resetCoin2() {
             if (isRolling3) return;
-            c2_totalRolls = 0;
-            c2_counts = [0, 0, 0];
+            c2_totalRolls = 0; c2_counts = [0, 0, 0];
             updateTable('c2', 2, 0, c2_counts, c2_totalRolls, -1);
         }
     </script>
