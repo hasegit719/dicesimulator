@@ -5,14 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>確率シミュレーター | 中学2年数学</title>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
         :root {
             --primary-color: #2C3E50;
             --hover-color: #34495E;
             --accent-color: #E74C3C;
-            --bg-color: #F8F9FA;
+            --bg-color: #F2F5F8;
             --text-color: #333333;
-            --dice-size: 70px;
-            --coin-size: 108px;
+            --dice-size: clamp(130px, 16vw, 195px);
+            --coin-size: clamp(124px, 15.5vw, 204px);
+            --coin-step: clamp(1px, 0.14vw, 1.8px);
         }
         body {
             font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
@@ -24,105 +28,323 @@
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
+            min-height: 100dvh;
             overflow-x: hidden;
         }
         header {
             background-color: var(--primary-color);
             color: white;
             width: 100%;
-            padding: 0.75rem 0;
+            padding: clamp(0.6rem, 1.3vh, 0.95rem) 1rem;
             text-align: center;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.12);
+            flex-shrink: 0;
         }
-        h1 { margin: 0; font-size: 1.3rem; letter-spacing: 2px; }
+        h1 {
+            margin: 0;
+            font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+            letter-spacing: 3px;
+        }
 
+        /* PC・iPadで余白を減らして広く使うコンテナ */
         .container {
-            max-width: 850px;
-            width: 95%;
-            margin: 1.4vh auto;
+            width: 96%;
+            max-width: 1400px;
+            margin: clamp(0.6rem, 1.4vh, 1.2rem) auto;
             background: white;
-            border-radius: 12px;
-            box-shadow: 0 8px 20px rgba(0,0,0,0.06);
-            padding: 1.3rem 2rem;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.07);
+            padding: clamp(1rem, 2vh, 1.7rem) clamp(1rem, 2.4vw, 2.4rem);
             text-align: center;
-            box-sizing: border-box;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
         }
 
-        .menu-title { font-size: 1.2rem; margin-bottom: 1.5rem; font-weight: bold; color: #555; }
+        /* ホーム画面 */
+        #home-screen {
+            max-width: 980px;
+            justify-content: center;
+            padding: clamp(2rem, 5vh, 3.8rem) clamp(1.5rem, 4vw, 3.5rem);
+        }
+        .menu-title {
+            font-size: clamp(1.45rem, 2.5vw, 2.1rem);
+            margin-bottom: clamp(1.6rem, 3.8vh, 2.6rem);
+            font-weight: bold;
+            color: #4a5568;
+        }
+        #home-screen .btn {
+            padding: clamp(1.25rem, 2.8vh, 1.9rem) 1.5rem;
+            margin-bottom: clamp(1rem, 2.3vh, 1.6rem);
+            font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+            border-radius: 14px;
+        }
+        #home-screen .btn:last-child {
+            margin-bottom: 0;
+        }
 
         /* ボタン基本設定 */
         .btn {
-            display: block; width: 100%; padding: 0.95rem; margin-bottom: 0.8rem;
-            font-size: 1.08rem; font-weight: bold; color: white;
-            background-color: var(--primary-color); border: none; border-radius: 8px;
-            cursor: pointer; transition: all 0.2s ease; box-shadow: 0 4px 6px rgba(44, 62, 80, 0.2);
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            margin-bottom: 0.8rem;
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: white;
+            background-color: var(--primary-color);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 8px rgba(44, 62, 80, 0.2);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
         }
-        .btn:hover { background-color: var(--hover-color); transform: translateY(-2px); box-shadow: 0 6px 12px rgba(44, 62, 80, 0.3); }
+        .btn:hover {
+            background-color: var(--hover-color);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 14px rgba(44, 62, 80, 0.28);
+        }
         .btn:active { transform: translateY(0); }
-        .btn:disabled { background-color: #bdc3c7; cursor: not-allowed; transform: translateY(0); box-shadow: none; }
+        .btn:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+            transform: translateY(0);
+            box-shadow: none;
+        }
 
         /* 実行＆リセット用ボタングループ */
-        .action-group { display: flex; gap: 10px; width: 100%; margin-top: 1.2rem; }
-        .action-group .btn { margin-bottom: 0; }
-        .action-btn { flex: 2.5; background-color: var(--accent-color); box-shadow: 0 4px 6px rgba(231, 76, 60, 0.2); font-size: 1.15rem; }
-        .action-btn:hover { background-color: #C0392B; box-shadow: 0 6px 12px rgba(231, 76, 60, 0.3); }
-        .reset-btn { flex: 1; background-color: #ECF0F1; color: #7F8C8D; box-shadow: 0 2px 4px rgba(0,0,0,0.05); font-size: 0.98rem; }
-        .reset-btn:hover { background-color: #BDC3C7; color: #2C3E50; }
-
-        #app-area { display: none; }
-        #mode-title {
-            margin-top: 0; color: var(--primary-color);
-            border-bottom: 2px solid var(--bg-color); padding-bottom: 0.45rem; margin-bottom: 0.9rem; font-size: 1.25rem;
+        .action-group {
+            display: flex;
+            gap: clamp(10px, 1.4vw, 18px);
+            width: 100%;
+            max-width: 560px;
+            margin-top: clamp(0.9rem, 2.2vh, 1.7rem);
         }
-        .back-btn { background-color: #95A5A6; width: auto; padding: 0.7rem 2rem; margin: 1.1rem auto 0; font-size: 0.98rem; }
+        .action-group .btn { margin-bottom: 0; }
+        .action-btn {
+            flex: 2.3;
+            background-color: var(--accent-color);
+            box-shadow: 0 4px 10px rgba(231, 76, 60, 0.25);
+            font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+            padding: clamp(0.95rem, 1.8vh, 1.35rem) 1rem;
+        }
+        .action-btn:hover {
+            background-color: #C0392B;
+            box-shadow: 0 6px 14px rgba(231, 76, 60, 0.32);
+        }
+        .reset-btn {
+            flex: 1;
+            background-color: #ECF0F1;
+            color: #5D6D7E;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+            font-size: clamp(1rem, 1.4vw, 1.25rem);
+            padding: clamp(0.95rem, 1.8vh, 1.35rem) 0.7rem;
+        }
+        .reset-btn:hover {
+            background-color: #D0D7DE;
+            color: #2C3E50;
+        }
+
+        /* アプリ実行画面 */
+        #app-area {
+            display: none;
+            justify-content: space-between;
+        }
+        #mode-title {
+            margin: 0 0 clamp(0.65rem, 1.5vh, 1.1rem);
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--bg-color);
+            padding-bottom: clamp(0.4rem, 0.9vh, 0.65rem);
+            font-size: clamp(1.4rem, 2.3vw, 1.95rem);
+            flex-shrink: 0;
+        }
+        #simulation-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .back-btn {
+            background-color: #95A5A6;
+            width: auto;
+            padding: clamp(0.68rem, 1.3vh, 0.9rem) clamp(2rem, 3.5vw, 3rem);
+            margin: clamp(0.65rem, 1.5vh, 1.1rem) auto 0;
+            font-size: clamp(1rem, 1.4vw, 1.2rem);
+            flex-shrink: 0;
+        }
         .back-btn:hover { background-color: #7F8C8D; }
 
         /* 左右分割レイアウト */
-        .split-layout { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: 1.8rem; flex-wrap: wrap-reverse; }
-        .left-panel { flex: 1.15; min-width: 280px; }
+        .mode-section { display: none; width: 100%; }
+        .mode-section.active { display: block; }
+        .split-layout {
+            display: flex;
+            flex-direction: row;
+            justify-content: space-between;
+            align-items: stretch;
+            gap: clamp(1.1rem, 2.3vw, 2.2rem);
+        }
+        .left-panel {
+            flex: 1.05;
+            min-width: 280px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
         .right-panel {
-            flex: 1; min-width: 270px;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            background: var(--bg-color); border-radius: 12px; padding: 1.6rem 1rem 1.4rem;
-            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+            flex: 1.25;
+            min-width: 310px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-color);
+            border-radius: 16px;
+            padding: clamp(1.2rem, 2.8vh, 2.4rem) clamp(1rem, 2.2vw, 2.2rem);
+            box-shadow: inset 0 2px 6px rgba(0,0,0,0.06);
         }
 
-        /* 集計表スタイル */
-        .stats-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; background: white; }
-        .stats-table th, .stats-table td { border: 1px solid #ddd; padding: 0.35rem 0.5rem; text-align: center; }
-        .stats-table th { background-color: var(--primary-color); color: white; }
-        .stats-table tr:last-child { font-weight: bold; background-color: #fff9e6; }
+        /* 集計表スタイル（行数に応じて大きく読みやすく最適化） */
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .stats-table th, .stats-table td {
+            border: 1px solid #d5dbe1;
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+        .stats-table th {
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: bold;
+        }
+        .stats-table tr:last-child {
+            font-weight: bold;
+            background-color: #fff8db;
+        }
+
+        /* サイコロ1個（8行）：大きく表示 */
+        #dice1-section .stats-table {
+            font-size: clamp(1.08rem, 1.65vw, 1.4rem);
+        }
+        #dice1-section .stats-table th,
+        #dice1-section .stats-table td {
+            padding: clamp(0.55rem, 1.35vh, 1.05rem) 0.8rem;
+        }
+
+        /* サイコロ2個（13行）：スクロールせず1画面に収まる最大サイズ */
+        #dice2-section .stats-table {
+            font-size: clamp(0.95rem, 1.4vw, 1.2rem);
+        }
+        #dice2-section .stats-table th,
+        #dice2-section .stats-table td {
+            padding: clamp(0.28rem, 0.72vh, 0.62rem) 0.65rem;
+        }
+
+        /* コイン2枚（5行）：教室・iPadでもくっきり大サイズ */
+        #coin2-section .stats-table {
+            font-size: clamp(1.12rem, 1.78vw, 1.48rem);
+        }
+        #coin2-section .stats-table th,
+        #coin2-section .stats-table td {
+            padding: clamp(0.9rem, 2.2vh, 1.6rem) 0.9rem;
+        }
+
         .highlight { animation: highlight-bg 1s ease; }
-        @keyframes highlight-bg { 0% { background-color: rgba(231, 76, 60, 0.22); } 100% { background-color: transparent; } }
-        .mode-section { display: none; } .mode-section.active { display: block; }
+        @keyframes highlight-bg {
+            0% { background-color: rgba(231, 76, 60, 0.25); }
+            100% { background-color: transparent; }
+        }
+
+        /* サイコロ2個モード時は2個並ぶためサイズを適正化 */
+        #dice2-section {
+            --dice-size: clamp(98px, 11.8vw, 156px);
+        }
 
         /* -----------------------
-           サイコロ 3Dスタイル（ソリッド角仕様）
+           サイコロ 3Dスタイル（ソリッド角・比率連動ドット）
         ----------------------- */
-        .dice-scene { width: var(--dice-size); height: var(--dice-size); perspective: 800px; cursor: pointer; }
-        .single-dice-wrapper { display: flex; justify-content: center; margin-bottom: 0.8rem; }
-        .two-dice-wrapper { display: flex; justify-content: center; gap: 25px; margin-bottom: 0.8rem; cursor: pointer; }
+        .dice-scene {
+            width: var(--dice-size);
+            height: var(--dice-size);
+            perspective: 1100px;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .single-dice-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: clamp(1.4rem, 3.8vh, 2.8rem) 0;
+        }
+        .two-dice-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: clamp(28px, 4.5vw, 62px);
+            margin: clamp(1.4rem, 3.8vh, 2.8rem) 0;
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
         .dice {
-            width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
-            transition: transform 1.5s cubic-bezier(0.17, 0.84, 0.44, 1.03); transform: rotateX(-15deg) rotateY(15deg);
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 1.5s cubic-bezier(0.17, 0.84, 0.44, 1.03);
+            transform: rotateX(-15deg) rotateY(15deg);
         }
         .dice-face {
-            position: absolute; width: var(--dice-size); height: var(--dice-size);
-            border-radius: 20%; display: grid; grid-template-areas: "a b c" "d e f" "g h i"; padding: 10px; box-sizing: border-box;
+            position: absolute;
+            width: var(--dice-size);
+            height: var(--dice-size);
+            border-radius: 20%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            grid-template-areas: "a b c" "d e f" "g h i";
+            padding: 13%;
+            gap: 2%;
             transform-style: preserve-3d;
         }
         .dice-face::before, .dice-face::after {
-            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; box-sizing: border-box; z-index: -1;
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
         }
-        .white-dice { background: linear-gradient(135deg, #ffffff, #f4f4f4); box-shadow: inset 0 0 10px rgba(0,0,0,0.1); }
-        .white-dice::before { background-color: #eaeaea; transform: translateZ(-2px); border-radius: 12%; }
-        .white-dice::after  { background-color: #dcdcdc; transform: translateZ(-4px); border-radius: 2%; }
-        .red-dice { background: linear-gradient(135deg, #E74C3C, #D64536); box-shadow: inset 0 0 10px rgba(0,0,0,0.2); }
-        .red-dice::before { background-color: #C0392B; transform: translateZ(-2px); border-radius: 12%; }
-        .red-dice::after  { background-color: #A93226; transform: translateZ(-4px); border-radius: 2%; }
-        .blue-dice { background: linear-gradient(135deg, #3498DB, #2F89C5); box-shadow: inset 0 0 10px rgba(0,0,0,0.2); }
-        .blue-dice::before { background-color: #2980B9; transform: translateZ(-2px); border-radius: 12%; }
-        .blue-dice::after  { background-color: #2471A3; transform: translateZ(-4px); border-radius: 2%; }
+        .white-dice {
+            background: linear-gradient(135deg, #ffffff, #f2f2f2);
+            box-shadow: inset 0 0 14px rgba(0,0,0,0.1);
+        }
+        .white-dice::before { background-color: #eaeaea; transform: translateZ(calc(var(--dice-size) * -0.025)); border-radius: 12%; }
+        .white-dice::after  { background-color: #dcdcdc; transform: translateZ(calc(var(--dice-size) * -0.05)); border-radius: 2%; }
+
+        .red-dice {
+            background: linear-gradient(135deg, #E74C3C, #D64536);
+            box-shadow: inset 0 0 14px rgba(0,0,0,0.2);
+        }
+        .red-dice::before { background-color: #C0392B; transform: translateZ(calc(var(--dice-size) * -0.025)); border-radius: 12%; }
+        .red-dice::after  { background-color: #A93226; transform: translateZ(calc(var(--dice-size) * -0.05)); border-radius: 2%; }
+
+        .blue-dice {
+            background: linear-gradient(135deg, #3498DB, #2F89C5);
+            box-shadow: inset 0 0 14px rgba(0,0,0,0.2);
+        }
+        .blue-dice::before { background-color: #2980B9; transform: translateZ(calc(var(--dice-size) * -0.025)); border-radius: 12%; }
+        .blue-dice::after  { background-color: #2471A3; transform: translateZ(calc(var(--dice-size) * -0.05)); border-radius: 2%; }
 
         .front  { transform: rotateY(0deg) translateZ(calc(var(--dice-size) / 2)); }
         .back   { transform: rotateY(180deg) translateZ(calc(var(--dice-size) / 2)); }
@@ -131,10 +353,20 @@
         .top    { transform: rotateX(90deg) translateZ(calc(var(--dice-size) / 2)); }
         .bottom { transform: rotateX(-90deg) translateZ(calc(var(--dice-size) / 2)); }
 
-        .dot { width: 14px; height: 14px; border-radius: 50%; align-self: center; justify-self: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.3); }
+        /* サイコロの大きさに自動連動するドット */
+        .dot {
+            width: 72%;
+            aspect-ratio: 1 / 1;
+            border-radius: 50%;
+            align-self: center;
+            justify-self: center;
+            box-shadow: inset 0 3px 6px rgba(0,0,0,0.32);
+        }
+        .face-1 .dot { width: 88%; }
         .white-dice .dot { background-color: #333; }
         .white-dice .dot.red-dot { background-color: #E74C3C; }
-        .red-dice .dot, .blue-dice .dot { background-color: white; box-shadow: inset 0 1px 3px rgba(0,0,0,0.2); }
+        .red-dice .dot, .blue-dice .dot { background-color: white; box-shadow: inset 0 2px 5px rgba(0,0,0,0.22); }
+
         .face-1 .dot:nth-child(1) { grid-area: e; }
         .face-2 .dot:nth-child(1) { grid-area: a; } .face-2 .dot:nth-child(2) { grid-area: i; }
         .face-3 .dot:nth-child(1) { grid-area: a; } .face-3 .dot:nth-child(2) { grid-area: e; } .face-3 .dot:nth-child(3) { grid-area: i; }
@@ -145,27 +377,65 @@
         /* -----------------------
            コイン 3Dスタイル（人物写真クロップ対応・王冠／薔薇レリーフ）
         ----------------------- */
-        .two-coins-wrapper { display: flex; justify-content: center; gap: 26px; margin-bottom: 0.6rem; cursor: pointer; }
-        .coin-scene { width: var(--coin-size); height: var(--coin-size); perspective: 1000px; }
+        .two-coins-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            gap: clamp(24px, 4.2vw, 56px);
+            margin: clamp(1rem, 2.6vh, 2rem) 0 clamp(0.4rem, 1vh, 0.8rem);
+            cursor: pointer;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .coin-slot {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: clamp(0.6rem, 1.5vh, 1rem);
+        }
+        .coin-caption {
+            font-size: clamp(0.88rem, 1.2vw, 1.1rem);
+            font-weight: bold;
+            color: #5a6573;
+        }
+        .coin-scene {
+            width: var(--coin-size);
+            height: var(--coin-size);
+            perspective: 1200px;
+        }
         .coin {
-            width: 100%; height: 100%; position: relative; transform-style: preserve-3d;
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
             transition: transform 1.5s cubic-bezier(0.2, 0.8, 0.3, 1.05);
             transform: rotateX(14deg) rotateY(-8deg);
         }
         .coin-part {
-            position: absolute; width: 100%; height: 100%; border-radius: 50%;
-            display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
-        .coin-front { transform: translateZ(4px); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
-        .coin-back  { transform: rotateX(180deg) translateZ(4px); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
-        .coin-edge-1 { transform: translateZ(3px); } .coin-edge-2 { transform: translateZ(2px); }
-        .coin-edge-3 { transform: translateZ(1px); } .coin-edge-4 { transform: translateZ(0px); }
-        .coin-edge-5 { transform: translateZ(-1px); } .coin-edge-6 { transform: translateZ(-2px); }
-        .coin-edge-7 { transform: translateZ(-3px); }
+        .coin-front { transform: translateZ(calc(var(--coin-step) * 4)); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+        .coin-back  { transform: rotateX(180deg) translateZ(calc(var(--coin-step) * 4)); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+        .coin-edge-1 { transform: translateZ(calc(var(--coin-step) * 3)); }
+        .coin-edge-2 { transform: translateZ(calc(var(--coin-step) * 2)); }
+        .coin-edge-3 { transform: translateZ(calc(var(--coin-step) * 1)); }
+        .coin-edge-4 { transform: translateZ(0px); }
+        .coin-edge-5 { transform: translateZ(calc(var(--coin-step) * -1)); }
+        .coin-edge-6 { transform: translateZ(calc(var(--coin-step) * -2)); }
+        .coin-edge-7 { transform: translateZ(calc(var(--coin-step) * -3)); }
 
         /* 金属の乱反射ハイライト */
         .coin-front::after, .coin-back::after {
-            content: ''; position: absolute; inset: 0; border-radius: 50%;
+            content: '';
+            position: absolute;
+            inset: 0;
+            border-radius: 50%;
             background: conic-gradient(from 40deg,
                 rgba(255,255,255,0) 0%,
                 rgba(255,255,255,0.42) 12%,
@@ -175,22 +445,24 @@
                 rgba(255,255,255,0.38) 64%,
                 rgba(255,255,255,0) 78%,
                 rgba(0,0,0,0.06) 90%);
-            z-index: 4; pointer-events: none; mix-blend-mode: overlay;
+            z-index: 4;
+            pointer-events: none;
+            mix-blend-mode: overlay;
         }
 
         /* 金貨・銀貨ベース質感 */
         .coin.gold .coin-front, .coin.gold .coin-back {
             background: radial-gradient(circle at 30% 28%, #FFF08A 0%, #F2C94C 28%, #D49B1A 74%, #9A6B0A 100%);
-            border: 2px solid #8A5E08;
-            box-shadow: inset 0 0 12px rgba(105, 71, 4, 0.72), 0 1px 2px rgba(0,0,0,0.18);
+            border: 3px solid #8A5E08;
+            box-shadow: inset 0 0 14px rgba(105, 71, 4, 0.72), 0 2px 4px rgba(0,0,0,0.18);
         }
         .coin.gold .coin-part:not(.coin-front):not(.coin-back) {
             background: linear-gradient(90deg, #9A6B0A, #D49B1A 50%, #7C5305);
         }
         .coin.silver .coin-front, .coin.silver .coin-back {
             background: radial-gradient(circle at 30% 28%, #FFFFFF 0%, #E6E8EB 30%, #B8BEC4 74%, #7E858C 100%);
-            border: 2px solid #636A70;
-            box-shadow: inset 0 0 12px rgba(70, 76, 82, 0.65), 0 1px 2px rgba(0,0,0,0.18);
+            border: 3px solid #636A70;
+            box-shadow: inset 0 0 14px rgba(70, 76, 82, 0.65), 0 2px 4px rgba(0,0,0,0.18);
         }
         .coin.silver .coin-part:not(.coin-front):not(.coin-back) {
             background: linear-gradient(90deg, #6E757B, #B8BEC4 50%, #585F65);
@@ -206,11 +478,11 @@
         }
         .gold-mask {
             background: radial-gradient(circle at 35% 30%, #FFF29C 0%, #ECC143 45%, #C99116 100%);
-            box-shadow: inset 0 1.5px 4px rgba(85, 56, 4, 0.55), inset 0 -1px 2px rgba(255, 245, 190, 0.45);
+            box-shadow: inset 0 2px 5px rgba(85, 56, 4, 0.55), inset 0 -1px 3px rgba(255, 245, 190, 0.45);
         }
         .silver-mask {
             background: radial-gradient(circle at 35% 30%, #FFFFFF 0%, #DEE1E4 48%, #AEB5BC 100%);
-            box-shadow: inset 0 1.5px 4px rgba(60, 66, 72, 0.52), inset 0 -1px 2px rgba(255, 255, 255, 0.7);
+            box-shadow: inset 0 2px 5px rgba(60, 66, 72, 0.52), inset 0 -1px 3px rgba(255, 255, 255, 0.7);
         }
 
         /* 添付画像（顔部分のみを切り抜く精密クロップ＋彫刻風合成） */
@@ -224,14 +496,12 @@
             opacity: 0;
             transition: opacity 0.2s ease;
         }
-        /* 1枚目（アルキメデス）：衣装・下部文字を除外し顔・頭部のみ表示 */
         .gold-face-crop {
             width: 122%;
             left: -15%;
             top: -2%;
             filter: grayscale(100%) contrast(1.42) brightness(1.16) sepia(10%);
         }
-        /* 2枚目（人物）：衣装・肩を除外し顔・頭部のみ表示 */
         .silver-face-crop {
             width: 165%;
             left: -35.8%;
@@ -263,13 +533,15 @@
             filter: drop-shadow(-0.6px -0.6px 0.6px rgba(255,255,255,0.5)) drop-shadow(0.9px 1px 1.2px rgba(0,0,0,0.38));
         }
 
-        .coin-caption-row {
-            display: flex;
-            justify-content: center;
-            gap: 54px;
-            font-size: 0.72rem;
-            color: #667085;
-            margin-top: 0.15rem;
+        /* スマホ等の狭い縦画面だけ自動で上下配置 */
+        @media (max-width: 680px) {
+            .split-layout {
+                flex-direction: column-reverse;
+            }
+            .left-panel, .right-panel {
+                min-width: 0;
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -408,315 +680,256 @@
                         <div class="two-coins-wrapper" onclick="rollCoins()" title="タップして投げる">
 
                             <!-- 1枚目：金貨（表：1枚目の人物の顔 / 裏：王冠） -->
-                            <div class="coin-scene">
-                                <div class="coin gold" id="coin-gold">
-                                    <div class="coin-part coin-front">
-                                        <div class="coin-portrait-mask gold-mask">
-                                            <img id="gold-face-img" class="coin-face-img gold-face-crop"
-                                                 src="image_537168.jpg" alt="金貨の表（人物の顔）"
-                                                 onload="handlePortraitLoad('gold')"
-                                                 onerror="handlePortraitError('gold')">
-                                            <!-- 未配置時フォールバック：1枚目（アルキメデス）彫刻調プロファイル（顔のみ） -->
-                                            <svg id="gold-face-fallback" class="coin-face-svg" viewBox="0 0 100 100" aria-hidden="true">
-                                                <defs>
-                                                    <linearGradient id="gf-base" x1="20%" y1="15%" x2="80%" y2="90%">
-                                                        <stop offset="0%" stop-color="#FFE990"/>
-                                                        <stop offset="48%" stop-color="#C88D16"/>
-                                                        <stop offset="100%" stop-color="#764C04"/>
-                                                    </linearGradient>
-                                                    <linearGradient id="gf-hair" x1="0%" y1="0%" x2="100%" y2="100%">
-                                                        <stop offset="0%" stop-color="#FFF2A8"/>
-                                                        <stop offset="55%" stop-color="#AE750C"/>
-                                                        <stop offset="100%" stop-color="#5D3A02"/>
-                                                    </linearGradient>
-                                                </defs>
-                                                <!-- 頭部・豊かな髭のシルエット（肩・文字なし） -->
-                                                <path d="M22,57 C14,44 16,25 30,15 C42,6 59,7 67,18 C71,24 72,30 71,35 L78,45 C79.5,47.5 76,50.5 71.5,50 C70.5,51.5 72.5,54 71,56.5 C75,58.5 79,63 77.5,69 C76,75 70,83 61,86 C51,89 41,87 34,80 C27,74 26,65 22,57 Z" fill="url(#gf-base)" stroke="#5A3903" stroke-width="1.3" stroke-linejoin="round"/>
-                                                <!-- 額〜後頭部のヘアバンド（フィレット） -->
-                                                <path d="M62,13 C52,19 37,30 23,46 L26,51 C40,35 55,24 65,18 Z" fill="#FBE389" stroke="#6E4705" stroke-width="0.9"/>
-                                                <!-- 巻き髪のテクスチャ -->
-                                                <path d="M26,27 C31,20 40,15 47,15 M20,38 C24,30 34,22 42,20 M21,49 C24,42 29,37 33,34 M31,13 C37,9 46,9 53,12 M57,24 C63,21 68,24 70,29" fill="none" stroke="#5E3C03" stroke-width="0.9" stroke-linecap="round"/>
-                                                <path d="M26,56 C24,62 27,67 32,68 M33,52 C32,58 34,63 39,65" fill="none" stroke="#664004" stroke-width="1" stroke-linecap="round"/>
-                                                <!-- 立体的な耳 -->
-                                                <path d="M38,44 C33,42 30,48 34,55 C36,59 41,59 42,54" fill="#D99E1F" stroke="#5C3B03" stroke-width="1"/>
-                                                <path d="M36,47 C35,49 36,53 38,54" fill="none" stroke="#6E4804" stroke-width="0.8"/>
-                                                <!-- 眉・彫りの深い目・鼻筋 -->
-                                                <path d="M55,34 C60,31.5 66,32 70,35" fill="none" stroke="#4F3102" stroke-width="1.6" stroke-linecap="round"/>
-                                                <path d="M58,38.5 C61.5,36 66,36.5 68.5,39" fill="#523302" stroke="#4F3102" stroke-width="0.7"/>
-                                                <circle cx="64.5" cy="38.2" r="1.4" fill="#FFF0A8"/>
-                                                <path d="M68,45.5 C71,45 73.5,46 74.5,47.5" fill="none" stroke="#5A3903" stroke-width="0.9"/>
-                                                <!-- 口ひげ・豊かなカール髭の彫刻線 -->
-                                                <path d="M71.5,52 C66,51.5 59,53 54,59 C49,64 46,72 47,79" fill="none" stroke="#523202" stroke-width="1.3" stroke-linecap="round"/>
-                                                <path d="M66,55 C60,57 54,63 53,72 M71,60 C66,62 61,68 60,77 M75,65 C71,69 67,75 65,81 M58,54 C50,58 43,65 42,76 M49,55 C41,59 35,66 36,75 M41,59 C35,63 32,70 34,77" fill="none" stroke="url(#gf-hair)" stroke-width="1.4" stroke-linecap="round"/>
-                                                <path d="M52,65 C55,70 60,73 66,72 M42,68 C45,74 51,79 58,80 M56,76 C60,80 65,81 70,77 M34,72 C38,79 44,83 51,83" fill="none" stroke="#573602" stroke-width="1.05" stroke-linecap="round"/>
-                                                <!-- 頬の銅版画風ハッチング陰影 -->
-                                                <path d="M47,43 L52,48 M46,47 L51,52 M49,38 L53,42 M51,42 L55,46 M55,46 L59,50" fill="none" stroke="#7A5005" stroke-width="0.55" opacity="0.75"/>
+                            <div class="coin-slot">
+                                <div class="coin-scene">
+                                    <div class="coin gold" id="coin-gold">
+                                        <div class="coin-part coin-front">
+                                            <div class="coin-portrait-mask gold-mask">
+                                                <img id="gold-face-img" class="coin-face-img gold-face-crop"
+                                                     src="image_537168.jpg" alt="金貨の表（人物の顔）"
+                                                     onload="handlePortraitLoad('gold')"
+                                                     onerror="handlePortraitError('gold')">
+                                                <svg id="gold-face-fallback" class="coin-face-svg" viewBox="0 0 100 100" aria-hidden="true">
+                                                    <defs>
+                                                        <linearGradient id="gf-base" x1="20%" y1="15%" x2="80%" y2="90%">
+                                                            <stop offset="0%" stop-color="#FFE990"/>
+                                                            <stop offset="48%" stop-color="#C88D16"/>
+                                                            <stop offset="100%" stop-color="#764C04"/>
+                                                        </linearGradient>
+                                                        <linearGradient id="gf-hair" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                            <stop offset="0%" stop-color="#FFF2A8"/>
+                                                            <stop offset="55%" stop-color="#AE750C"/>
+                                                            <stop offset="100%" stop-color="#5D3A02"/>
+                                                        </linearGradient>
+                                                    </defs>
+                                                    <path d="M22,57 C14,44 16,25 30,15 C42,6 59,7 67,18 C71,24 72,30 71,35 L78,45 C79.5,47.5 76,50.5 71.5,50 C70.5,51.5 72.5,54 71,56.5 C75,58.5 79,63 77.5,69 C76,75 70,83 61,86 C51,89 41,87 34,80 C27,74 26,65 22,57 Z" fill="url(#gf-base)" stroke="#5A3903" stroke-width="1.3" stroke-linejoin="round"/>
+                                                    <path d="M62,13 C52,19 37,30 23,46 L26,51 C40,35 55,24 65,18 Z" fill="#FBE389" stroke="#6E4705" stroke-width="0.9"/>
+                                                    <path d="M26,27 C31,20 40,15 47,15 M20,38 C24,30 34,22 42,20 M21,49 C24,42 29,37 33,34 M31,13 C37,9 46,9 53,12 M57,24 C63,21 68,24 70,29" fill="none" stroke="#5E3C03" stroke-width="0.9" stroke-linecap="round"/>
+                                                    <path d="M26,56 C24,62 27,67 32,68 M33,52 C32,58 34,63 39,65" fill="none" stroke="#664004" stroke-width="1" stroke-linecap="round"/>
+                                                    <path d="M38,44 C33,42 30,48 34,55 C36,59 41,59 42,54" fill="#D99E1F" stroke="#5C3B03" stroke-width="1"/>
+                                                    <path d="M36,47 C35,49 36,53 38,54" fill="none" stroke="#6E4804" stroke-width="0.8"/>
+                                                    <path d="M55,34 C60,31.5 66,32 70,35" fill="none" stroke="#4F3102" stroke-width="1.6" stroke-linecap="round"/>
+                                                    <path d="M58,38.5 C61.5,36 66,36.5 68.5,39" fill="#523302" stroke="#4F3102" stroke-width="0.7"/>
+                                                    <circle cx="64.5" cy="38.2" r="1.4" fill="#FFF0A8"/>
+                                                    <path d="M68,45.5 C71,45 73.5,46 74.5,47.5" fill="none" stroke="#5A3903" stroke-width="0.9"/>
+                                                    <path d="M71.5,52 C66,51.5 59,53 54,59 C49,64 46,72 47,79" fill="none" stroke="#523202" stroke-width="1.3" stroke-linecap="round"/>
+                                                    <path d="M66,55 C60,57 54,63 53,72 M71,60 C66,62 61,68 60,77 M75,65 C71,69 67,75 65,81 M58,54 C50,58 43,65 42,76 M49,55 C41,59 35,66 36,75 M41,59 C35,63 32,70 34,77" fill="none" stroke="url(#gf-hair)" stroke-width="1.4" stroke-linecap="round"/>
+                                                    <path d="M52,65 C55,70 60,73 66,72 M42,68 C45,74 51,79 58,80 M56,76 C60,80 65,81 70,77 M34,72 C38,79 44,83 51,83" fill="none" stroke="#573602" stroke-width="1.05" stroke-linecap="round"/>
+                                                    <path d="M47,43 L52,48 M46,47 L51,52 M49,38 L53,42 M51,42 L55,46 M55,46 L59,50" fill="none" stroke="#7A5005" stroke-width="0.55" opacity="0.75"/>
+                                                </svg>
+                                            </div>
+                                            <svg class="coin-rim-svg" viewBox="0 0 100 100">
+                                                <circle cx="50" cy="50" r="47.2" fill="none" stroke="#7C5305" stroke-width="1.1"/>
+                                                <circle cx="50" cy="50" r="44" fill="none" stroke="#8A5E08" stroke-width="1.8" stroke-dasharray="0.4 3.4" stroke-linecap="round"/>
+                                                <circle cx="50" cy="50" r="40.2" fill="none" stroke="#6E4704" stroke-width="1.2"/>
+                                                <circle cx="50" cy="50" r="39.2" fill="none" stroke="#FFF2A8" stroke-width="0.6" opacity="0.75"/>
+                                                <rect x="42" y="87.6" width="16" height="8.6" rx="4.3" fill="#DEAB2E" stroke="#6E4704" stroke-width="0.8"/>
+                                                <text x="50" y="93.9" font-size="6.1" text-anchor="middle" font-weight="900" fill="#5A3903">表</text>
                                             </svg>
                                         </div>
-                                        <!-- 外周リム＆「表」刻印 -->
-                                        <svg class="coin-rim-svg" viewBox="0 0 100 100">
-                                            <circle cx="50" cy="50" r="47.2" fill="none" stroke="#7C5305" stroke-width="1.1"/>
-                                            <circle cx="50" cy="50" r="44" fill="none" stroke="#8A5E08" stroke-width="1.8" stroke-dasharray="0.4 3.4" stroke-linecap="round"/>
-                                            <circle cx="50" cy="50" r="40.2" fill="none" stroke="#6E4704" stroke-width="1.2"/>
-                                            <circle cx="50" cy="50" r="39.2" fill="none" stroke="#FFF2A8" stroke-width="0.6" opacity="0.75"/>
-                                            <rect x="42" y="87.6" width="16" height="8.6" rx="4.3" fill="#DEAB2E" stroke="#6E4704" stroke-width="0.8"/>
-                                            <text x="50" y="93.9" font-size="6.1" text-anchor="middle" font-weight="900" fill="#5A3903">表</text>
-                                        </svg>
-                                    </div>
 
-                                    <!-- 厚みレイヤー -->
-                                    <div class="coin-part coin-edge-1"></div><div class="coin-part coin-edge-2"></div>
-                                    <div class="coin-part coin-edge-3"></div><div class="coin-part coin-edge-4"></div>
-                                    <div class="coin-part coin-edge-5"></div><div class="coin-part coin-edge-6"></div>
-                                    <div class="coin-part coin-edge-7"></div>
+                                        <div class="coin-part coin-edge-1"></div><div class="coin-part coin-edge-2"></div>
+                                        <div class="coin-part coin-edge-3"></div><div class="coin-part coin-edge-4"></div>
+                                        <div class="coin-part coin-edge-5"></div><div class="coin-part coin-edge-6"></div>
+                                        <div class="coin-part coin-edge-7"></div>
 
-                                    <!-- 金貨の裏：王冠のみ -->
-                                    <div class="coin-part coin-back">
-                                        <svg class="coin-back-svg" viewBox="0 0 100 100">
-                                            <defs>
-                                                <linearGradient id="gc-bright" x1="15%" y1="10%" x2="85%" y2="90%">
-                                                    <stop offset="0%" stop-color="#FFF5AE"/>
-                                                    <stop offset="45%" stop-color="#E5AE2B"/>
-                                                    <stop offset="100%" stop-color="#9A6809"/>
-                                                </linearGradient>
-                                                <linearGradient id="gc-velvet" x1="50%" y1="0%" x2="50%" y2="100%">
-                                                    <stop offset="0%" stop-color="#8B5C07"/>
-                                                    <stop offset="100%" stop-color="#5B3903"/>
-                                                </linearGradient>
-                                                <radialGradient id="gc-gem" cx="35%" cy="30%" r="65%">
-                                                    <stop offset="0%" stop-color="#FFF6BC"/>
-                                                    <stop offset="65%" stop-color="#B07A0E"/>
-                                                    <stop offset="100%" stop-color="#5E3D03"/>
-                                                </radialGradient>
-                                            </defs>
-                                            <!-- 外周装飾 -->
-                                            <circle cx="50" cy="50" r="47.2" fill="none" stroke="#7C5305" stroke-width="1.1"/>
-                                            <circle cx="50" cy="50" r="44" fill="none" stroke="#8A5E08" stroke-width="1.8" stroke-dasharray="0.4 3.4" stroke-linecap="round"/>
-                                            <circle cx="50" cy="50" r="40.2" fill="none" stroke="#6E4704" stroke-width="1.2"/>
-                                            <circle cx="50" cy="50" r="39.2" fill="none" stroke="#FFF2A8" stroke-width="0.6" opacity="0.7"/>
-
-                                            <!-- 頂部の宝珠とパテ十字 -->
-                                            <path d="M48.5,17.5 H51.5 L50.8,20.8 L54,20.2 V23.2 L50.8,22.6 L51.5,25.8 H48.5 L49.2,22.6 L46,23.2 V20.2 L49.2,20.8 Z" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.8"/>
-                                            <circle cx="50" cy="29" r="3.4" fill="url(#gc-gem)" stroke="#5E3D03" stroke-width="0.85"/>
-                                            <circle cx="48.9" cy="27.8" r="1" fill="#FFF7C4"/>
-
-                                            <!-- 内部クッション（陰影で立体感） -->
-                                            <path d="M25,58 C20,41 31,31 50,33.5 C69,31 80,41 75,58 Z" fill="url(#gc-velvet)" stroke="#4E3102" stroke-width="0.9"/>
-                                            <path d="M50,34 V56 M36,36 C33,43 32,50 33,56 M64,36 C67,43 68,50 67,56" fill="none" stroke="#3D2601" stroke-width="0.65" opacity="0.65"/>
-
-                                            <!-- 左右の王冠アーチ -->
-                                            <path d="M23,58 C18.5,38 30,28.5 47.2,31.2" fill="none" stroke="#5E3D03" stroke-width="4.4" stroke-linecap="round"/>
-                                            <path d="M23,58 C18.5,38 30,28.5 47.2,31.2" fill="none" stroke="url(#gc-bright)" stroke-width="2.7" stroke-linecap="round"/>
-                                            <path d="M77,58 C81.5,38 70,28.5 52.8,31.2" fill="none" stroke="#5E3D03" stroke-width="4.4" stroke-linecap="round"/>
-                                            <path d="M77,58 C81.5,38 70,28.5 52.8,31.2" fill="none" stroke="url(#gc-bright)" stroke-width="2.7" stroke-linecap="round"/>
-                                            <!-- 中央アーチ -->
-                                            <path d="M50,32.5 C48,40 48,48 50,55" fill="none" stroke="#5E3D03" stroke-width="3.6"/>
-                                            <path d="M50,32.5 C48,40 48,48 50,55" fill="none" stroke="url(#gc-bright)" stroke-width="2.1"/>
-
-                                            <!-- アーチ上の真珠装飾 -->
-                                            <g fill="#FFF5B8" stroke="#6E4704" stroke-width="0.45">
-                                                <circle cx="23.5" cy="48" r="1.25"/><circle cx="25.2" cy="41.5" r="1.25"/><circle cx="29.8" cy="35.6" r="1.25"/><circle cx="36.2" cy="32" r="1.25"/><circle cx="43" cy="30.8" r="1.25"/>
-                                                <circle cx="76.5" cy="48" r="1.25"/><circle cx="74.8" cy="41.5" r="1.25"/><circle cx="70.2" cy="35.6" r="1.25"/><circle cx="63.8" cy="32" r="1.25"/><circle cx="57" cy="30.8" r="1.25"/>
-                                                <circle cx="48.8" cy="38" r="1.1"/><circle cx="48.6" cy="43.5" r="1.1"/>
-                                            </g>
-
-                                            <!-- コロネット上の百合紋・十字 -->
-                                            <path d="M35.5,56 C33.5,51.5 31.5,51 31,48 C33,47.8 34.8,49.5 35.8,51.5 C36.2,48 36.8,45 38,43.2 C39.2,45 39.8,48 40.2,51.5 C41.2,49.5 43,47.8 45,48 C44.5,51 42.5,51.5 40.5,56 Z" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.7"/>
-                                            <path d="M60.5,56 C58.5,51.5 56.5,51 56,48 C58,47.8 59.8,49.5 60.8,51.5 C61.2,48 61.8,45 63,43.2 C64.2,45 64.8,48 65.2,51.5 C66.2,49.5 68,47.8 70,48 C69.5,51 67.5,51.5 65.5,56 Z" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.7"/>
-                                            <path d="M48,46.5 H52 L51.1,50.2 L54.6,49.4 V53 L51.1,52.2 L51.8,55.5 H48.2 L48.9,52.2 L45.4,53 V49.4 L48.9,50.2 Z" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.75"/>
-                                            <circle cx="24" cy="51.5" r="2.2" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.7"/>
-                                            <circle cx="76" cy="51.5" r="2.2" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.7"/>
-
-                                            <!-- 曲線を描く王冠ベースバンド -->
-                                            <path d="M22.5,57.5 Q50,53 77.5,57.5 L75.5,68.5 Q50,64 24.5,68.5 Z" fill="url(#gc-bright)" stroke="#5A3903" stroke-width="1"/>
-                                            <path d="M24,59 Q50,54.8 76,59 M25.2,66.6 Q50,62.5 74.8,66.6" fill="none" stroke="#6E4704" stroke-width="0.7"/>
-                                            <!-- ベースバンドの宝石 -->
-                                            <ellipse cx="50" cy="60.5" rx="3.8" ry="2.6" fill="url(#gc-gem)" stroke="#5A3903" stroke-width="0.75"/>
-                                            <circle cx="48.8" cy="59.6" r="0.8" fill="#FFF8CE"/>
-                                            <polygon points="39.5,58.8 42.2,61.2 39.5,63.6 36.8,61.2" fill="url(#gc-gem)" stroke="#5A3903" stroke-width="0.65"/>
-                                            <polygon points="60.5,58.8 63.2,61.2 60.5,63.6 57.8,61.2" fill="url(#gc-gem)" stroke="#5A3903" stroke-width="0.65"/>
-                                            <ellipse cx="30" cy="62.2" rx="2.7" ry="2.1" fill="url(#gc-gem)" stroke="#5A3903" stroke-width="0.65"/>
-                                            <ellipse cx="70" cy="62.2" rx="2.7" ry="2.1" fill="url(#gc-gem)" stroke="#5A3903" stroke-width="0.65"/>
-                                            <!-- 下部シャドウ＆装飾飾り罫 -->
-                                            <path d="M25.5,69.8 Q50,65.5 74.5,69.8" fill="none" stroke="#5A3903" stroke-width="1" opacity="0.6"/>
-                                            <path d="M35,75.5 H46 M54,75.5 H65" fill="none" stroke="#7A5005" stroke-width="0.9" stroke-linecap="round"/>
-                                            <polygon points="50,73.2 52.3,75.5 50,77.8 47.7,75.5" fill="#8A5E08"/>
-
-                                            <rect x="42" y="87.6" width="16" height="8.6" rx="4.3" fill="#DEAB2E" stroke="#6E4704" stroke-width="0.8"/>
-                                            <text x="50" y="93.9" font-size="6.1" text-anchor="middle" font-weight="900" fill="#5A3903">裏</text>
-                                        </svg>
+                                        <div class="coin-part coin-back">
+                                            <svg class="coin-back-svg" viewBox="0 0 100 100">
+                                                <defs>
+                                                    <linearGradient id="gc-bright" x1="15%" y1="10%" x2="85%" y2="90%">
+                                                        <stop offset="0%" stop-color="#FFF5AE"/>
+                                                        <stop offset="45%" stop-color="#E5AE2B"/>
+                                                        <stop offset="100%" stop-color="#9A6809"/>
+                                                    </linearGradient>
+                                                    <linearGradient id="gc-velvet" x1="50%" y1="0%" x2="50%" y2="100%">
+                                                        <stop offset="0%" stop-color="#8B5C07"/>
+                                                        <stop offset="100%" stop-color="#5B3903"/>
+                                                    </linearGradient>
+                                                    <radialGradient id="gc-gem" cx="35%" cy="30%" r="65%">
+                                                        <stop offset="0%" stop-color="#FFF6BC"/>
+                                                        <stop offset="65%" stop-color="#B07A0E"/>
+                                                        <stop offset="100%" stop-color="#5E3D03"/>
+                                                    </radialGradient>
+                                                </defs>
+                                                <circle cx="50" cy="50" r="47.2" fill="none" stroke="#7C5305" stroke-width="1.1"/>
+                                                <circle cx="50" cy="50" r="44" fill="none" stroke="#8A5E08" stroke-width="1.8" stroke-dasharray="0.4 3.4" stroke-linecap="round"/>
+                                                <circle cx="50" cy="50" r="40.2" fill="none" stroke="#6E4704" stroke-width="1.2"/>
+                                                <circle cx="50" cy="50" r="39.2" fill="none" stroke="#FFF2A8" stroke-width="0.6" opacity="0.7"/>
+                                                <path d="M48.5,17.5 H51.5 L50.8,20.8 L54,20.2 V23.2 L50.8,22.6 L51.5,25.8 H48.5 L49.2,22.6 L46,23.2 V20.2 L49.2,20.8 Z" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.8"/>
+                                                <circle cx="50" cy="29" r="3.4" fill="url(#gc-gem)" stroke="#5E3D03" stroke-width="0.85"/>
+                                                <circle cx="48.9" cy="27.8" r="1" fill="#FFF7C4"/>
+                                                <path d="M25,58 C20,41 31,31 50,33.5 C69,31 80,41 75,58 Z" fill="url(#gc-velvet)" stroke="#4E3102" stroke-width="0.9"/>
+                                                <path d="M50,34 V56 M36,36 C33,43 32,50 33,56 M64,36 C67,43 68,50 67,56" fill="none" stroke="#3D2601" stroke-width="0.65" opacity="0.65"/>
+                                                <path d="M23,58 C18.5,38 30,28.5 47.2,31.2" fill="none" stroke="#5E3D03" stroke-width="4.4" stroke-linecap="round"/>
+                                                <path d="M23,58 C18.5,38 30,28.5 47.2,31.2" fill="none" stroke="url(#gc-bright)" stroke-width="2.7" stroke-linecap="round"/>
+                                                <path d="M77,58 C81.5,38 70,28.5 52.8,31.2" fill="none" stroke="#5E3D03" stroke-width="4.4" stroke-linecap="round"/>
+                                                <path d="M77,58 C81.5,38 70,28.5 52.8,31.2" fill="none" stroke="url(#gc-bright)" stroke-width="2.7" stroke-linecap="round"/>
+                                                <path d="M50,32.5 C48,40 48,48 50,55" fill="none" stroke="#5E3D03" stroke-width="3.6"/>
+                                                <path d="M50,32.5 C48,40 48,48 50,55" fill="none" stroke="url(#gc-bright)" stroke-width="2.1"/>
+                                                <g fill="#FFF5B8" stroke="#6E4704" stroke-width="0.45">
+                                                    <circle cx="23.5" cy="48" r="1.25"/><circle cx="25.2" cy="41.5" r="1.25"/><circle cx="29.8" cy="35.6" r="1.25"/><circle cx="36.2" cy="32" r="1.25"/><circle cx="43" cy="30.8" r="1.25"/>
+                                                    <circle cx="76.5" cy="48" r="1.25"/><circle cx="74.8" cy="41.5" r="1.25"/><circle cx="70.2" cy="35.6" r="1.25"/><circle cx="63.8" cy="32" r="1.25"/><circle cx="57" cy="30.8" r="1.25"/>
+                                                    <circle cx="48.8" cy="38" r="1.1"/><circle cx="48.6" cy="43.5" r="1.1"/>
+                                                </g>
+                                                <path d="M35.5,56 C33.5,51.5 31.5,51 31,48 C33,47.8 34.8,49.5 35.8,51.5 C36.2,48 36.8,45 38,43.2 C39.2,45 39.8,48 40.2,51.5 C41.2,49.5 43,47.8 45,48 C44.5,51 42.5,51.5 40.5,56 Z" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.7"/>
+                                                <path d="M60.5,56 C58.5,51.5 56.5,51 56,48 C58,47.8 59.8,49.5 60.8,51.5 C61.2,48 61.8,45 63,43.2 C64.2,45 64.8,48 65.2,51.5 C66.2,49.5 68,47.8 70,48 C69.5,51 67.5,51.5 65.5,56 Z" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.7"/>
+                                                <path d="M48,46.5 H52 L51.1,50.2 L54.6,49.4 V53 L51.1,52.2 L51.8,55.5 H48.2 L48.9,52.2 L45.4,53 V49.4 L48.9,50.2 Z" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.75"/>
+                                                <circle cx="24" cy="51.5" r="2.2" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.7"/>
+                                                <circle cx="76" cy="51.5" r="2.2" fill="url(#gc-bright)" stroke="#5E3D03" stroke-width="0.7"/>
+                                                <path d="M22.5,57.5 Q50,53 77.5,57.5 L75.5,68.5 Q50,64 24.5,68.5 Z" fill="url(#gc-bright)" stroke="#5A3903" stroke-width="1"/>
+                                                <path d="M24,59 Q50,54.8 76,59 M25.2,66.6 Q50,62.5 74.8,66.6" fill="none" stroke="#6E4704" stroke-width="0.7"/>
+                                                <ellipse cx="50" cy="60.5" rx="3.8" ry="2.6" fill="url(#gc-gem)" stroke="#5A3903" stroke-width="0.75"/>
+                                                <circle cx="48.8" cy="59.6" r="0.8" fill="#FFF8CE"/>
+                                                <polygon points="39.5,58.8 42.2,61.2 39.5,63.6 36.8,61.2" fill="url(#gc-gem)" stroke="#5A3903" stroke-width="0.65"/>
+                                                <polygon points="60.5,58.8 63.2,61.2 60.5,63.6 57.8,61.2" fill="url(#gc-gem)" stroke="#5A3903" stroke-width="0.65"/>
+                                                <ellipse cx="30" cy="62.2" rx="2.7" ry="2.1" fill="url(#gc-gem)" stroke="#5A3903" stroke-width="0.65"/>
+                                                <ellipse cx="70" cy="62.2" rx="2.7" ry="2.1" fill="url(#gc-gem)" stroke="#5A3903" stroke-width="0.65"/>
+                                                <path d="M25.5,69.8 Q50,65.5 74.5,69.8" fill="none" stroke="#5A3903" stroke-width="1" opacity="0.6"/>
+                                                <path d="M35,75.5 H46 M54,75.5 H65" fill="none" stroke="#7A5005" stroke-width="0.9" stroke-linecap="round"/>
+                                                <polygon points="50,73.2 52.3,75.5 50,77.8 47.7,75.5" fill="#8A5E08"/>
+                                                <rect x="42" y="87.6" width="16" height="8.6" rx="4.3" fill="#DEAB2E" stroke="#6E4704" stroke-width="0.8"/>
+                                                <text x="50" y="93.9" font-size="6.1" text-anchor="middle" font-weight="900" fill="#5A3903">裏</text>
+                                            </svg>
+                                        </div>
                                     </div>
                                 </div>
+                                <span class="coin-caption">金貨（裏: 王冠）</span>
                             </div>
 
                             <!-- 2枚目：銀貨（表：2枚目の人物の顔 / 裏：薔薇） -->
-                            <div class="coin-scene">
-                                <div class="coin silver" id="coin-silver">
-                                    <div class="coin-part coin-front">
-                                        <div class="coin-portrait-mask silver-mask">
-                                            <img id="silver-face-img" class="coin-face-img silver-face-crop"
-                                                 src="image_5374ad.jpg" alt="銀貨の表（人物の顔）"
-                                                 onload="handlePortraitLoad('silver')"
-                                                 onerror="handlePortraitError('silver')">
-                                            <!-- 未配置時フォールバック：2枚目（人物）彫刻調プロファイル（顔のみ） -->
-                                            <svg id="silver-face-fallback" class="coin-face-svg" viewBox="0 0 100 100" aria-hidden="true">
-                                                <defs>
-                                                    <linearGradient id="sf-base" x1="20%" y1="15%" x2="80%" y2="85%">
-                                                        <stop offset="0%" stop-color="#F8FAFC"/>
-                                                        <stop offset="50%" stop-color="#9CA4AC"/>
-                                                        <stop offset="100%" stop-color="#52585E"/>
-                                                    </linearGradient>
-                                                    <linearGradient id="sf-hair" x1="0%" y1="0%" x2="100%" y2="100%">
-                                                        <stop offset="0%" stop-color="#DCE1E5"/>
-                                                        <stop offset="55%" stop-color="#6B7278"/>
-                                                        <stop offset="100%" stop-color="#3E4348"/>
-                                                    </linearGradient>
-                                                </defs>
-                                                <!-- 短髪・すっきりした顎ひげのシルエット（肩・服なし） -->
-                                                <path d="M27,54 C21,42 24,25 38,16 C51,8 66,10 71,22 C73,27 72,33 71,37 L77.5,48.5 C78.5,50.5 75.5,52.5 71.5,52.5 C71.5,54 73,56 71.5,58 C72.5,63 72,71 67,76 C62,80 54,81 46,77 C39,74 34,67 32,60 C29,58 28,56 27,54 Z" fill="url(#sf-base)" stroke="#3D4349" stroke-width="1.3" stroke-linejoin="round"/>
-                                                <!-- 短髪の彫刻線 -->
-                                                <path d="M26,34 C30,22 44,12 60,15 C66,16 70,21 71,25 C64,22 54,23 48,29 C44,33 42,38 39,40 C34,37 31,42 32,48 C27,48 25,42 26,34 Z" fill="url(#sf-hair)" stroke="#3D4349" stroke-width="0.9"/>
-                                                <path d="M35,23 C43,18 54,16 64,20 M31,32 C38,24 49,21 60,23 M28,40 C31,33 36,28 42,26 M48,26 C53,24 59,24 66,26" fill="none" stroke="#E8ECEF" stroke-width="0.7" opacity="0.65"/>
-                                                <!-- 立体的な耳 -->
-                                                <path d="M40,42 C35,40 33,47 36,53 C38,56 43,56 43,51" fill="#B8C0C7" stroke="#3E444A" stroke-width="1"/>
-                                                <path d="M38,45 C37,48 38,51 40,52" fill="none" stroke="#535960" stroke-width="0.8"/>
-                                                <!-- 眉・目・直線的な鼻筋 -->
-                                                <path d="M55,35.5 C61,32.5 67,33 70.5,36" fill="none" stroke="#373C41" stroke-width="1.6" stroke-linecap="round"/>
-                                                <path d="M58,39.5 C62,37.2 66.5,37.6 69,40" fill="#3B4046" stroke="#373C41" stroke-width="0.7"/>
-                                                <circle cx="64.8" cy="39.2" r="1.3" fill="#EEF2F5"/>
-                                                <path d="M68.5,48.5 C71,48 73.5,48.8 74.5,50" fill="none" stroke="#3F454B" stroke-width="0.9"/>
-                                                <!-- 下向きの口ひげ・顎に沿った短めの髭 -->
-                                                <path d="M71.5,54 C67,53.5 61.5,56.5 60,64 C59,69 60,72 62,74" fill="none" stroke="#363B40" stroke-width="1.4" stroke-linecap="round"/>
-                                                <path d="M66,57 C63,60 62,66 64,72 M57,57 C52,61 48,67 49,75 M52,55 C45,59 41,65 42,72 M46,56 C40,59 36,64 37,69 M68,62 C67,67 66,72 64,75 M59,65 C57,70 55,75 54,77" fill="none" stroke="#3B4147" stroke-width="1.05" stroke-linecap="round"/>
-                                                <path d="M60,59 C62,62 63,66 62,70 M54,60 C55,65 54,71 52,75 M48,59 C47,64 46,69 46,74 M42,58 C41,63 41,68 42,71" fill="none" stroke="#EDF1F4" stroke-width="0.55" opacity="0.6"/>
-                                                <!-- 頬の版画ハッチング陰影 -->
-                                                <path d="M48,43 L52,47 M47,47 L51,51 M50,39 L54,43 M53,43 L57,47 M56,47 L60,51" fill="none" stroke="#4F565C" stroke-width="0.55" opacity="0.72"/>
+                            <div class="coin-slot">
+                                <div class="coin-scene">
+                                    <div class="coin silver" id="coin-silver">
+                                        <div class="coin-part coin-front">
+                                            <div class="coin-portrait-mask silver-mask">
+                                                <img id="silver-face-img" class="coin-face-img silver-face-crop"
+                                                     src="image_5374ad.jpg" alt="銀貨の表（人物の顔）"
+                                                     onload="handlePortraitLoad('silver')"
+                                                     onerror="handlePortraitError('silver')">
+                                                <svg id="silver-face-fallback" class="coin-face-svg" viewBox="0 0 100 100" aria-hidden="true">
+                                                    <defs>
+                                                        <linearGradient id="sf-base" x1="20%" y1="15%" x2="80%" y2="85%">
+                                                            <stop offset="0%" stop-color="#F8FAFC"/>
+                                                            <stop offset="50%" stop-color="#9CA4AC"/>
+                                                            <stop offset="100%" stop-color="#52585E"/>
+                                                        </linearGradient>
+                                                        <linearGradient id="sf-hair" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                            <stop offset="0%" stop-color="#DCE1E5"/>
+                                                            <stop offset="55%" stop-color="#6B7278"/>
+                                                            <stop offset="100%" stop-color="#3E4348"/>
+                                                        </linearGradient>
+                                                    </defs>
+                                                    <path d="M27,54 C21,42 24,25 38,16 C51,8 66,10 71,22 C73,27 72,33 71,37 L77.5,48.5 C78.5,50.5 75.5,52.5 71.5,52.5 C71.5,54 73,56 71.5,58 C72.5,63 72,71 67,76 C62,80 54,81 46,77 C39,74 34,67 32,60 C29,58 28,56 27,54 Z" fill="url(#sf-base)" stroke="#3D4349" stroke-width="1.3" stroke-linejoin="round"/>
+                                                    <path d="M26,34 C30,22 44,12 60,15 C66,16 70,21 71,25 C64,22 54,23 48,29 C44,33 42,38 39,40 C34,37 31,42 32,48 C27,48 25,42 26,34 Z" fill="url(#sf-hair)" stroke="#3D4349" stroke-width="0.9"/>
+                                                    <path d="M35,23 C43,18 54,16 64,20 M31,32 C38,24 49,21 60,23 M28,40 C31,33 36,28 42,26 M48,26 C53,24 59,24 66,26" fill="none" stroke="#E8ECEF" stroke-width="0.7" opacity="0.65"/>
+                                                    <path d="M40,42 C35,40 33,47 36,53 C38,56 43,56 43,51" fill="#B8C0C7" stroke="#3E444A" stroke-width="1"/>
+                                                    <path d="M38,45 C37,48 38,51 40,52" fill="none" stroke="#535960" stroke-width="0.8"/>
+                                                    <path d="M55,35.5 C61,32.5 67,33 70.5,36" fill="none" stroke="#373C41" stroke-width="1.6" stroke-linecap="round"/>
+                                                    <path d="M58,39.5 C62,37.2 66.5,37.6 69,40" fill="#3B4046" stroke="#373C41" stroke-width="0.7"/>
+                                                    <circle cx="64.8" cy="39.2" r="1.3" fill="#EEF2F5"/>
+                                                    <path d="M68.5,48.5 C71,48 73.5,48.8 74.5,50" fill="none" stroke="#3F454B" stroke-width="0.9"/>
+                                                    <path d="M71.5,54 C67,53.5 61.5,56.5 60,64 C59,69 60,72 62,74" fill="none" stroke="#363B40" stroke-width="1.4" stroke-linecap="round"/>
+                                                    <path d="M66,57 C63,60 62,66 64,72 M57,57 C52,61 48,67 49,75 M52,55 C45,59 41,65 42,72 M46,56 C40,59 36,64 37,69 M68,62 C67,67 66,72 64,75 M59,65 C57,70 55,75 54,77" fill="none" stroke="#3B4147" stroke-width="1.05" stroke-linecap="round"/>
+                                                    <path d="M60,59 C62,62 63,66 62,70 M54,60 C55,65 54,71 52,75 M48,59 C47,64 46,69 46,74 M42,58 C41,63 41,68 42,71" fill="none" stroke="#EDF1F4" stroke-width="0.55" opacity="0.6"/>
+                                                    <path d="M48,43 L52,47 M47,47 L51,51 M50,39 L54,43 M53,43 L57,47 M56,47 L60,51" fill="none" stroke="#4F565C" stroke-width="0.55" opacity="0.72"/>
+                                                </svg>
+                                            </div>
+                                            <svg class="coin-rim-svg" viewBox="0 0 100 100">
+                                                <circle cx="50" cy="50" r="47.2" fill="none" stroke="#5A6167" stroke-width="1.1"/>
+                                                <circle cx="50" cy="50" r="44" fill="none" stroke="#687077" stroke-width="1.8" stroke-dasharray="0.4 3.4" stroke-linecap="round"/>
+                                                <circle cx="50" cy="50" r="40.2" fill="none" stroke="#4E555B" stroke-width="1.2"/>
+                                                <circle cx="50" cy="50" r="39.2" fill="none" stroke="#FFFFFF" stroke-width="0.6" opacity="0.8"/>
+                                                <rect x="42" y="87.6" width="16" height="8.6" rx="4.3" fill="#CED4DA" stroke="#4E555B" stroke-width="0.8"/>
+                                                <text x="50" y="93.9" font-size="6.1" text-anchor="middle" font-weight="900" fill="#3B4046">表</text>
                                             </svg>
                                         </div>
-                                        <!-- 外周リム＆「表」刻印 -->
-                                        <svg class="coin-rim-svg" viewBox="0 0 100 100">
-                                            <circle cx="50" cy="50" r="47.2" fill="none" stroke="#5A6167" stroke-width="1.1"/>
-                                            <circle cx="50" cy="50" r="44" fill="none" stroke="#687077" stroke-width="1.8" stroke-dasharray="0.4 3.4" stroke-linecap="round"/>
-                                            <circle cx="50" cy="50" r="40.2" fill="none" stroke="#4E555B" stroke-width="1.2"/>
-                                            <circle cx="50" cy="50" r="39.2" fill="none" stroke="#FFFFFF" stroke-width="0.6" opacity="0.8"/>
-                                            <rect x="42" y="87.6" width="16" height="8.6" rx="4.3" fill="#CED4DA" stroke="#4E555B" stroke-width="0.8"/>
-                                            <text x="50" y="93.9" font-size="6.1" text-anchor="middle" font-weight="900" fill="#3B4046">表</text>
-                                        </svg>
-                                    </div>
 
-                                    <!-- 厚みレイヤー -->
-                                    <div class="coin-part coin-edge-1"></div><div class="coin-part coin-edge-2"></div>
-                                    <div class="coin-part coin-edge-3"></div><div class="coin-part coin-edge-4"></div>
-                                    <div class="coin-part coin-edge-5"></div><div class="coin-part coin-edge-6"></div>
-                                    <div class="coin-part coin-edge-7"></div>
+                                        <div class="coin-part coin-edge-1"></div><div class="coin-part coin-edge-2"></div>
+                                        <div class="coin-part coin-edge-3"></div><div class="coin-part coin-edge-4"></div>
+                                        <div class="coin-part coin-edge-5"></div><div class="coin-part coin-edge-6"></div>
+                                        <div class="coin-part coin-edge-7"></div>
 
-                                    <!-- 銀貨の裏：薔薇のみ -->
-                                    <div class="coin-part coin-back">
-                                        <svg class="coin-back-svg" viewBox="0 0 100 100">
-                                            <defs>
-                                                <radialGradient id="sr-outer" cx="38%" cy="32%" r="70%">
-                                                    <stop offset="0%" stop-color="#FFFFFF"/>
-                                                    <stop offset="55%" stop-color="#C8CFD6"/>
-                                                    <stop offset="100%" stop-color="#6F777E"/>
-                                                </radialGradient>
-                                                <radialGradient id="sr-mid" cx="40%" cy="32%" r="68%">
-                                                    <stop offset="0%" stop-color="#F8FAFC"/>
-                                                    <stop offset="58%" stop-color="#B4BCC3"/>
-                                                    <stop offset="100%" stop-color="#5E656C"/>
-                                                </radialGradient>
-                                                <radialGradient id="sr-inner" cx="45%" cy="40%" r="62%">
-                                                    <stop offset="0%" stop-color="#FFFFFF"/>
-                                                    <stop offset="60%" stop-color="#9EA6AE"/>
-                                                    <stop offset="100%" stop-color="#4A5157"/>
-                                                </radialGradient>
-                                                <linearGradient id="sr-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
-                                                    <stop offset="0%" stop-color="#E5E9ED"/>
-                                                    <stop offset="55%" stop-color="#959DA5"/>
-                                                    <stop offset="100%" stop-color="#51585E"/>
-                                                </linearGradient>
-                                            </defs>
-                                            <!-- 外周装飾 -->
-                                            <circle cx="50" cy="50" r="47.2" fill="none" stroke="#5A6167" stroke-width="1.1"/>
-                                            <circle cx="50" cy="50" r="44" fill="none" stroke="#687077" stroke-width="1.8" stroke-dasharray="0.4 3.4" stroke-linecap="round"/>
-                                            <circle cx="50" cy="50" r="40.2" fill="none" stroke="#4E555B" stroke-width="1.2"/>
-                                            <circle cx="50" cy="50" r="39.2" fill="none" stroke="#FFFFFF" stroke-width="0.6" opacity="0.75"/>
-
-                                            <!-- 茎と棘 -->
-                                            <path d="M50,62 C49.5,69 47.8,75.5 46,81.5" fill="none" stroke="#484F55" stroke-width="2.4" stroke-linecap="round"/>
-                                            <path d="M50,62 C49.5,69 47.8,75.5 46,81.5" fill="none" stroke="#CED4DA" stroke-width="0.9" stroke-linecap="round"/>
-                                            <path d="M48.5,73 L45,71.5 L48,75.2 Z M47.6,76.8 L51.2,76.2 L47.2,78.6 Z" fill="#616970"/>
-
-                                            <!-- 鋸歯状の薔薇の葉（4枚） -->
-                                            <!-- 右上葉 -->
-                                            <path d="M58,39 C61,28 69,24 76.5,24 C76,32 71,39 60.5,41 Z" fill="url(#sr-leaf)" stroke="#484F55" stroke-width="0.85" stroke-linejoin="round"/>
-                                            <path d="M59.5,39.5 L73.5,26.5 M64,35 L63.5,30 M68,31.5 L71.5,32" fill="none" stroke="#484F55" stroke-width="0.6" opacity="0.8"/>
-                                            <!-- 左上葉 -->
-                                            <path d="M42,39 C39,28 31,24 23.5,24 C24,32 29,39 39.5,41 Z" fill="url(#sr-leaf)" stroke="#484F55" stroke-width="0.85" stroke-linejoin="round"/>
-                                            <path d="M40.5,39.5 L26.5,26.5 M36,35 L36.5,30 M32,31.5 L28.5,32" fill="none" stroke="#484F55" stroke-width="0.6" opacity="0.8"/>
-                                            <!-- 左下主葉 -->
-                                            <path d="M46,60 C34,58 25,63 20,73 C31,75 42,71 48,62 Z" fill="url(#sr-leaf)" stroke="#484F55" stroke-width="0.9" stroke-linejoin="round"/>
-                                            <path d="M46.5,61 L23.5,71.5 M39,64 L35,61.5 M33,67 L31,71.5 M38,65 L38,69.5" fill="none" stroke="#484F55" stroke-width="0.6" opacity="0.8"/>
-                                            <!-- 右下主葉 -->
-                                            <path d="M54,60 C66,58 75,63 80,73 C69,75 58,71 52,62 Z" fill="url(#sr-leaf)" stroke="#484F55" stroke-width="0.9" stroke-linejoin="round"/>
-                                            <path d="M53.5,61 L76.5,71.5 M61,64 L65,61.5 M67,67 L69,71.5 M62,65 L62,69.5" fill="none" stroke="#484F55" stroke-width="0.6" opacity="0.8"/>
-
-                                            <!-- 萼（がく）の先端 -->
-                                            <g fill="#7C848B" stroke="#434A50" stroke-width="0.65">
-                                                <path d="M50,24 L47.5,17 L52.5,23 Z"/>
-                                                <path d="M71,44 L78,43 L72,48 Z"/>
-                                                <path d="M29,44 L22,43 L28,48 Z"/>
-                                                <path d="M58,64 L62,70 L55,66 Z"/>
-                                                <path d="M42,64 L38,70 L45,66 Z"/>
-                                            </g>
-
-                                            <!-- 外側の花弁（5枚：豊かな反り返り） -->
-                                            <g transform="translate(50, 46.5)">
-                                                <path d="M0,0 C-11,-5 -16,-16 -6,-23 C-1,-26 4,-25 7,-23 C15,-17 11,-5 0,0 Z" transform="rotate(0)" fill="url(#sr-outer)" stroke="#464D53" stroke-width="0.9"/>
-                                                <path d="M0,0 C-11,-5 -16,-16 -6,-23 C-1,-26 4,-25 7,-23 C15,-17 11,-5 0,0 Z" transform="rotate(72)" fill="url(#sr-outer)" stroke="#464D53" stroke-width="0.9"/>
-                                                <path d="M0,0 C-11,-5 -16,-16 -6,-23 C-1,-26 4,-25 7,-23 C15,-17 11,-5 0,0 Z" transform="rotate(144)" fill="url(#sr-outer)" stroke="#464D53" stroke-width="0.9"/>
-                                                <path d="M0,0 C-11,-5 -16,-16 -6,-23 C-1,-26 4,-25 7,-23 C15,-17 11,-5 0,0 Z" transform="rotate(216)" fill="url(#sr-outer)" stroke="#464D53" stroke-width="0.9"/>
-                                                <path d="M0,0 C-11,-5 -16,-16 -6,-23 C-1,-26 4,-25 7,-23 C15,-17 11,-5 0,0 Z" transform="rotate(288)" fill="url(#sr-outer)" stroke="#464D53" stroke-width="0.9"/>
-
-                                                <!-- 外弁の脈影 -->
-                                                <g stroke="#5D646B" stroke-width="0.45" fill="none" opacity="0.65">
-                                                    <path d="M-3,-9 C-4,-15 -2,-19 0,-21 M3,-9 C4,-15 2,-19 1,-21" transform="rotate(0)"/>
-                                                    <path d="M-3,-9 C-4,-15 -2,-19 0,-21 M3,-9 C4,-15 2,-19 1,-21" transform="rotate(72)"/>
-                                                    <path d="M-3,-9 C-4,-15 -2,-19 0,-21 M3,-9 C4,-15 2,-19 1,-21" transform="rotate(144)"/>
-                                                    <path d="M-3,-9 C-4,-15 -2,-19 0,-21 M3,-9 C4,-15 2,-19 1,-21" transform="rotate(216)"/>
-                                                    <path d="M-3,-9 C-4,-15 -2,-19 0,-21 M3,-9 C4,-15 2,-19 1,-21" transform="rotate(288)"/>
+                                        <div class="coin-part coin-back">
+                                            <svg class="coin-back-svg" viewBox="0 0 100 100">
+                                                <defs>
+                                                    <radialGradient id="sr-outer" cx="38%" cy="32%" r="70%">
+                                                        <stop offset="0%" stop-color="#FFFFFF"/>
+                                                        <stop offset="55%" stop-color="#C8CFD6"/>
+                                                        <stop offset="100%" stop-color="#6F777E"/>
+                                                    </radialGradient>
+                                                    <radialGradient id="sr-mid" cx="40%" cy="32%" r="68%">
+                                                        <stop offset="0%" stop-color="#F8FAFC"/>
+                                                        <stop offset="58%" stop-color="#B4BCC3"/>
+                                                        <stop offset="100%" stop-color="#5E656C"/>
+                                                    </radialGradient>
+                                                    <radialGradient id="sr-inner" cx="45%" cy="40%" r="62%">
+                                                        <stop offset="0%" stop-color="#FFFFFF"/>
+                                                        <stop offset="60%" stop-color="#9EA6AE"/>
+                                                        <stop offset="100%" stop-color="#4A5157"/>
+                                                    </radialGradient>
+                                                    <linearGradient id="sr-leaf" x1="0%" y1="0%" x2="100%" y2="100%">
+                                                        <stop offset="0%" stop-color="#E5E9ED"/>
+                                                        <stop offset="55%" stop-color="#959DA5"/>
+                                                        <stop offset="100%" stop-color="#51585E"/>
+                                                    </linearGradient>
+                                                </defs>
+                                                <circle cx="50" cy="50" r="47.2" fill="none" stroke="#5A6167" stroke-width="1.1"/>
+                                                <circle cx="50" cy="50" r="44" fill="none" stroke="#687077" stroke-width="1.8" stroke-dasharray="0.4 3.4" stroke-linecap="round"/>
+                                                <circle cx="50" cy="50" r="40.2" fill="none" stroke="#4E555B" stroke-width="1.2"/>
+                                                <circle cx="50" cy="50" r="39.2" fill="none" stroke="#FFFFFF" stroke-width="0.6" opacity="0.75"/>
+                                                <path d="M50,62 C49.5,69 47.8,75.5 46,81.5" fill="none" stroke="#484F55" stroke-width="2.4" stroke-linecap="round"/>
+                                                <path d="M50,62 C49.5,69 47.8,75.5 46,81.5" fill="none" stroke="#CED4DA" stroke-width="0.9" stroke-linecap="round"/>
+                                                <path d="M48.5,73 L45,71.5 L48,75.2 Z M47.6,76.8 L51.2,76.2 L47.2,78.6 Z" fill="#616970"/>
+                                                <path d="M58,39 C61,28 69,24 76.5,24 C76,32 71,39 60.5,41 Z" fill="url(#sr-leaf)" stroke="#484F55" stroke-width="0.85" stroke-linejoin="round"/>
+                                                <path d="M59.5,39.5 L73.5,26.5 M64,35 L63.5,30 M68,31.5 L71.5,32" fill="none" stroke="#484F55" stroke-width="0.6" opacity="0.8"/>
+                                                <path d="M42,39 C39,28 31,24 23.5,24 C24,32 29,39 39.5,41 Z" fill="url(#sr-leaf)" stroke="#484F55" stroke-width="0.85" stroke-linejoin="round"/>
+                                                <path d="M40.5,39.5 L26.5,26.5 M36,35 L36.5,30 M32,31.5 L28.5,32" fill="none" stroke="#484F55" stroke-width="0.6" opacity="0.8"/>
+                                                <path d="M46,60 C34,58 25,63 20,73 C31,75 42,71 48,62 Z" fill="url(#sr-leaf)" stroke="#484F55" stroke-width="0.9" stroke-linejoin="round"/>
+                                                <path d="M46.5,61 L23.5,71.5 M39,64 L35,61.5 M33,67 L31,71.5 M38,65 L38,69.5" fill="none" stroke="#484F55" stroke-width="0.6" opacity="0.8"/>
+                                                <path d="M54,60 C66,58 75,63 80,73 C69,75 58,71 52,62 Z" fill="url(#sr-leaf)" stroke="#484F55" stroke-width="0.9" stroke-linejoin="round"/>
+                                                <path d="M53.5,61 L76.5,71.5 M61,64 L65,61.5 M67,67 L69,71.5 M62,65 L62,69.5" fill="none" stroke="#484F55" stroke-width="0.6" opacity="0.8"/>
+                                                <g fill="#7C848B" stroke="#434A50" stroke-width="0.65">
+                                                    <path d="M50,24 L47.5,17 L52.5,23 Z"/>
+                                                    <path d="M71,44 L78,43 L72,48 Z"/>
+                                                    <path d="M29,44 L22,43 L28,48 Z"/>
+                                                    <path d="M58,64 L62,70 L55,66 Z"/>
+                                                    <path d="M42,64 L38,70 L45,66 Z"/>
                                                 </g>
-
-                                                <!-- 中層の花弁（5枚：螺旋状に重なる立体感） -->
-                                                <path d="M0,2 C-9,-2 -13,-11 -5,-16.5 C1,-19.5 8,-15 9,-8 C9,-3 5,0 0,2 Z" transform="rotate(36)" fill="url(#sr-mid)" stroke="#434A50" stroke-width="0.85"/>
-                                                <path d="M0,2 C-9,-2 -13,-11 -5,-16.5 C1,-19.5 8,-15 9,-8 C9,-3 5,0 0,2 Z" transform="rotate(108)" fill="url(#sr-mid)" stroke="#434A50" stroke-width="0.85"/>
-                                                <path d="M0,2 C-9,-2 -13,-11 -5,-16.5 C1,-19.5 8,-15 9,-8 C9,-3 5,0 0,2 Z" transform="rotate(180)" fill="url(#sr-mid)" stroke="#434A50" stroke-width="0.85"/>
-                                                <path d="M0,2 C-9,-2 -13,-11 -5,-16.5 C1,-19.5 8,-15 9,-8 C9,-3 5,0 0,2 Z" transform="rotate(252)" fill="url(#sr-mid)" stroke="#434A50" stroke-width="0.85"/>
-                                                <path d="M0,2 C-9,-2 -13,-11 -5,-16.5 C1,-19.5 8,-15 9,-8 C9,-3 5,0 0,2 Z" transform="rotate(324)" fill="url(#sr-mid)" stroke="#434A50" stroke-width="0.85"/>
-
-                                                <!-- 内層の花弁（4枚：つぼみの重なり） -->
-                                                <path d="M-1,2 C-8,-2 -9,-10 -2,-11.5 C5,-12.5 10,-6 6,0 Z" transform="rotate(12)" fill="url(#sr-inner)" stroke="#3D4349" stroke-width="0.8"/>
-                                                <path d="M-1,2 C-8,-2 -9,-10 -2,-11.5 C5,-12.5 10,-6 6,0 Z" transform="rotate(102)" fill="url(#sr-inner)" stroke="#3D4349" stroke-width="0.8"/>
-                                                <path d="M-1,2 C-8,-2 -9,-10 -2,-11.5 C5,-12.5 10,-6 6,0 Z" transform="rotate(192)" fill="url(#sr-inner)" stroke="#3D4349" stroke-width="0.8"/>
-                                                <path d="M-1,2 C-8,-2 -9,-10 -2,-11.5 C5,-12.5 10,-6 6,0 Z" transform="rotate(282)" fill="url(#sr-inner)" stroke="#3D4349" stroke-width="0.8"/>
-
-                                                <!-- 中心の渦巻き芯 -->
-                                                <circle cx="0" cy="-0.5" r="5.4" fill="url(#sr-inner)" stroke="#3B4146" stroke-width="0.8"/>
-                                                <path d="M-3,-0.5 C-3,-4 3.5,-4.5 4,-0.2 C4.3,3.5 -2,4.2 -2,0.5 C-2,-2 1.8,-2 1.8,0.4 C1.8,1.5 0,1.6 -0.2,0.6" fill="none" stroke="#373C41" stroke-width="0.85" stroke-linecap="round"/>
-                                                <circle cx="0.2" cy="-0.3" r="0.8" fill="#FFFFFF" opacity="0.8"/>
-                                            </g>
-
-                                            <rect x="42" y="87.6" width="16" height="8.6" rx="4.3" fill="#CED4DA" stroke="#4E555B" stroke-width="0.8"/>
-                                            <text x="50" y="93.9" font-size="6.1" text-anchor="middle" font-weight="900" fill="#3B4046">裏</text>
-                                        </svg>
+                                                <g transform="translate(50, 46.5)">
+                                                    <path d="M0,0 C-11,-5 -16,-16 -6,-23 C-1,-26 4,-25 7,-23 C15,-17 11,-5 0,0 Z" transform="rotate(0)" fill="url(#sr-outer)" stroke="#464D53" stroke-width="0.9"/>
+                                                    <path d="M0,0 C-11,-5 -16,-16 -6,-23 C-1,-26 4,-25 7,-23 C15,-17 11,-5 0,0 Z" transform="rotate(72)" fill="url(#sr-outer)" stroke="#464D53" stroke-width="0.9"/>
+                                                    <path d="M0,0 C-11,-5 -16,-16 -6,-23 C-1,-26 4,-25 7,-23 C15,-17 11,-5 0,0 Z" transform="rotate(144)" fill="url(#sr-outer)" stroke="#464D53" stroke-width="0.9"/>
+                                                    <path d="M0,0 C-11,-5 -16,-16 -6,-23 C-1,-26 4,-25 7,-23 C15,-17 11,-5 0,0 Z" transform="rotate(216)" fill="url(#sr-outer)" stroke="#464D53" stroke-width="0.9"/>
+                                                    <path d="M0,0 C-11,-5 -16,-16 -6,-23 C-1,-26 4,-25 7,-23 C15,-17 11,-5 0,0 Z" transform="rotate(288)" fill="url(#sr-outer)" stroke="#464D53" stroke-width="0.9"/>
+                                                    <g stroke="#5D646B" stroke-width="0.45" fill="none" opacity="0.65">
+                                                        <path d="M-3,-9 C-4,-15 -2,-19 0,-21 M3,-9 C4,-15 2,-19 1,-21" transform="rotate(0)"/>
+                                                        <path d="M-3,-9 C-4,-15 -2,-19 0,-21 M3,-9 C4,-15 2,-19 1,-21" transform="rotate(72)"/>
+                                                        <path d="M-3,-9 C-4,-15 -2,-19 0,-21 M3,-9 C4,-15 2,-19 1,-21" transform="rotate(144)"/>
+                                                        <path d="M-3,-9 C-4,-15 -2,-19 0,-21 M3,-9 C4,-15 2,-19 1,-21" transform="rotate(216)"/>
+                                                        <path d="M-3,-9 C-4,-15 -2,-19 0,-21 M3,-9 C4,-15 2,-19 1,-21" transform="rotate(288)"/>
+                                                    </g>
+                                                    <path d="M0,2 C-9,-2 -13,-11 -5,-16.5 C1,-19.5 8,-15 9,-8 C9,-3 5,0 0,2 Z" transform="rotate(36)" fill="url(#sr-mid)" stroke="#434A50" stroke-width="0.85"/>
+                                                    <path d="M0,2 C-9,-2 -13,-11 -5,-16.5 C1,-19.5 8,-15 9,-8 C9,-3 5,0 0,2 Z" transform="rotate(108)" fill="url(#sr-mid)" stroke="#434A50" stroke-width="0.85"/>
+                                                    <path d="M0,2 C-9,-2 -13,-11 -5,-16.5 C1,-19.5 8,-15 9,-8 C9,-3 5,0 0,2 Z" transform="rotate(180)" fill="url(#sr-mid)" stroke="#434A50" stroke-width="0.85"/>
+                                                    <path d="M0,2 C-9,-2 -13,-11 -5,-16.5 C1,-19.5 8,-15 9,-8 C9,-3 5,0 0,2 Z" transform="rotate(252)" fill="url(#sr-mid)" stroke="#434A50" stroke-width="0.85"/>
+                                                    <path d="M0,2 C-9,-2 -13,-11 -5,-16.5 C1,-19.5 8,-15 9,-8 C9,-3 5,0 0,2 Z" transform="rotate(324)" fill="url(#sr-mid)" stroke="#434A50" stroke-width="0.85"/>
+                                                    <path d="M-1,2 C-8,-2 -9,-10 -2,-11.5 C5,-12.5 10,-6 6,0 Z" transform="rotate(12)" fill="url(#sr-inner)" stroke="#3D4349" stroke-width="0.8"/>
+                                                    <path d="M-1,2 C-8,-2 -9,-10 -2,-11.5 C5,-12.5 10,-6 6,0 Z" transform="rotate(102)" fill="url(#sr-inner)" stroke="#3D4349" stroke-width="0.8"/>
+                                                    <path d="M-1,2 C-8,-2 -9,-10 -2,-11.5 C5,-12.5 10,-6 6,0 Z" transform="rotate(192)" fill="url(#sr-inner)" stroke="#3D4349" stroke-width="0.8"/>
+                                                    <path d="M-1,2 C-8,-2 -9,-10 -2,-11.5 C5,-12.5 10,-6 6,0 Z" transform="rotate(282)" fill="url(#sr-inner)" stroke="#3D4349" stroke-width="0.8"/>
+                                                    <circle cx="0" cy="-0.5" r="5.4" fill="url(#sr-inner)" stroke="#3B4146" stroke-width="0.8"/>
+                                                    <path d="M-3,-0.5 C-3,-4 3.5,-4.5 4,-0.2 C4.3,3.5 -2,4.2 -2,0.5 C-2,-2 1.8,-2 1.8,0.4 C1.8,1.5 0,1.6 -0.2,0.6" fill="none" stroke="#373C41" stroke-width="0.85" stroke-linecap="round"/>
+                                                    <circle cx="0.2" cy="-0.3" r="0.8" fill="#FFFFFF" opacity="0.8"/>
+                                                </g>
+                                                <rect x="42" y="87.6" width="16" height="8.6" rx="4.3" fill="#CED4DA" stroke="#4E555B" stroke-width="0.8"/>
+                                                <text x="50" y="93.9" font-size="6.1" text-anchor="middle" font-weight="900" fill="#3B4046">裏</text>
+                                            </svg>
+                                        </div>
                                     </div>
                                 </div>
+                                <span class="coin-caption">銀貨（裏: 薔薇）</span>
                             </div>
 
-                        </div>
-
-                        <div class="coin-caption-row">
-                            <span>金貨（裏: 王冠）</span>
-                            <span>銀貨（裏: 薔薇）</span>
                         </div>
 
                         <div class="action-group">
@@ -738,7 +951,7 @@
         ----------------------------------------- */
         function selectMode(mode) {
             document.getElementById('home-screen').style.display = 'none';
-            document.getElementById('app-area').style.display = 'block';
+            document.getElementById('app-area').style.display = 'flex';
             document.querySelectorAll('.mode-section').forEach(el => el.classList.remove('active'));
 
             const titleEl = document.getElementById('mode-title');
@@ -755,7 +968,7 @@
         }
         function goHome() {
             document.getElementById('app-area').style.display = 'none';
-            document.getElementById('home-screen').style.display = 'block';
+            document.getElementById('home-screen').style.display = 'flex';
         }
 
         /* -----------------------------------------
@@ -778,7 +991,6 @@
             if (fallback) fallback.style.display = 'block';
         }
 
-        // キャッシュ済み画像の状態を初期化
         ['gold', 'silver'].forEach(coin => {
             const img = document.getElementById(`${coin}-face-img`);
             if (img && img.complete) {
